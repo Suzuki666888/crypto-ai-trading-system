@@ -378,9 +378,14 @@ def show_home():
     """, unsafe_allow_html=True)
 
 def show_data_fetching():
-    st.title("📥 Data Fetching")
+    st.markdown("""
+    <h1 style="text-align: center;">📥 DATA FETCHING</h1>
+    <p style="text-align: center; color: #8b949e; font-size: 1.1rem; margin-bottom: 30px;">
+        多交易所实时数据整合 · <span style="color: #00ffff;">批量获取</span> · 高性能并行处理
+    </p>
+    """, unsafe_allow_html=True)
     
-    tab1, tab2 = st.tabs(["Single Symbol", "Batch Fetching"])
+    tab1, tab2 = st.tabs(["📊 Single Symbol", "⚡ Batch Fetching"])
     
     with tab1:
         col1, col2 = st.columns(2)
@@ -516,13 +521,18 @@ def show_data_fetching():
             st.rerun()
 
 def show_backtesting():
-    st.title("🧪 Backtesting Engine")
+    st.markdown("""
+    <h1 style="text-align: center;">🧪 BACKTESTING ENGINE</h1>
+    <p style="text-align: center; color: #8b949e; font-size: 1.1rem; margin-bottom: 30px;">
+        <span style="color: #00ffff;">VectorBT</span>高性能回测 · 真实市场模拟 · 策略对比分析
+    </p>
+    """, unsafe_allow_html=True)
     
     if not st.session_state.data_cache:
         st.warning("⚠️ Please fetch data first from the Data Fetching page")
         return
     
-    tab1, tab2 = st.tabs(["Single Strategy", "Strategy Comparison"])
+    tab1, tab2 = st.tabs(["🎯 Single Strategy", "⚔️ Strategy Comparison"])
     
     with tab1:
         symbol = st.selectbox("Select Symbol", list(st.session_state.data_cache.keys()))
@@ -748,7 +758,12 @@ def show_backtesting():
                     st.exception(e)
 
 def show_strategy_analysis():
-    st.title("📊 Strategy Analysis")
+    st.markdown("""
+    <h1 style="text-align: center;">📊 STRATEGY ANALYSIS</h1>
+    <p style="text-align: center; color: #8b949e; font-size: 1.1rem; margin-bottom: 30px;">
+        <span style="color: #00ffff;">Walk-Forward</span>时序验证 · Monte Carlo模拟 · 性能诊断
+    </p>
+    """, unsafe_allow_html=True)
     
     if not st.session_state.data_cache:
         st.warning("⚠️ Please fetch data first from the Data Fetching page")
@@ -757,7 +772,7 @@ def show_strategy_analysis():
     symbol = st.selectbox("Select Symbol", list(st.session_state.data_cache.keys()))
     df = st.session_state.data_cache[symbol]
     
-    st.markdown("### Walk-Forward Analysis")
+    st.markdown("## 🔄 Walk-Forward Analysis")
     
     col1, col2, col3 = st.columns(3)
     with col1:
@@ -832,7 +847,12 @@ def show_strategy_analysis():
                 st.error(f"Error running Monte Carlo: {str(e)}")
 
 def show_paper_trading():
-    st.title("💼 Paper Trading Simulation")
+    st.markdown("""
+    <h1 style="text-align: center;">💼 PAPER TRADING</h1>
+    <p style="text-align: center; color: #8b949e; font-size: 1.1rem; margin-bottom: 30px;">
+        <span style="color: #00ffff;">零风险</span>模拟交易 · 实时K线图 · 智能下单系统
+    </p>
+    """, unsafe_allow_html=True)
     
     if not st.session_state.data_cache:
         st.warning("⚠️ Please fetch data first from the Data Fetching page")
@@ -988,9 +1008,14 @@ def show_paper_trading():
         st.rerun()
 
 def show_risk_management():
-    st.title("⚙️ Risk Management")
+    st.markdown("""
+    <h1 style="text-align: center;">⚙️ RISK MANAGEMENT</h1>
+    <p style="text-align: center; color: #8b949e; font-size: 1.1rem; margin-bottom: 30px;">
+        <span style="color: #00ffff;">Kelly准则</span> · 仓位管理 · 止损止盈 · 风险控制
+    </p>
+    """, unsafe_allow_html=True)
     
-    st.markdown("### Risk Parameters Configuration")
+    st.markdown("## 🎯 Risk Parameters Configuration")
     
     col1, col2 = st.columns(2)
     
@@ -1051,10 +1076,15 @@ def show_risk_management():
     st.caption("Note: Kelly Criterion is aggressive. Using 0.5x Kelly is recommended.")
 
 def show_onchain_data():
-    st.title("🔗 On-Chain Data Integration")
+    st.markdown("""
+    <h1 style="text-align: center;">🔗 ON-CHAIN ANALYTICS</h1>
+    <p style="text-align: center; color: #8b949e; font-size: 1.1rem; margin-bottom: 30px;">
+        <span style="color: #00ffff;">Glassnode</span>链上数据 · 巨鲸追踪 · 交易所资金流向
+    </p>
+    """, unsafe_allow_html=True)
     
-    st.markdown("### Fetch On-Chain Metrics")
-    st.info("💡 Integrates whale wallet tracking and exchange flow data from Glassnode/Nansen APIs")
+    st.markdown("## 📡 Fetch On-Chain Metrics")
+    st.info("💡 集成Glassnode/Nansen API进行链上数据分析")
     
     col1, col2 = st.columns(2)
     
@@ -1142,9 +1172,14 @@ def show_onchain_data():
                 st.error(f"Error fetching on-chain data: {str(e)}")
 
 def show_ml_models():
-    st.title("🤖 Machine Learning Models")
+    st.markdown("""
+    <h1 style="text-align: center;">🤖 MACHINE LEARNING</h1>
+    <p style="text-align: center; color: #8b949e; font-size: 1.1rem; margin-bottom: 30px;">
+        <span style="color: #00ffff;">LightGBM</span> · <span style="color: #00ff88;">XGBoost</span> · 智能预测 · 特征工程
+    </p>
+    """, unsafe_allow_html=True)
     
-    st.markdown("### Train ML Models for Price Prediction")
+    st.markdown("## 🎯 Train ML Models for Price Prediction")
     
     if not st.session_state.data_cache:
         st.warning("⚠️ Please fetch data first from the Data Fetching page")
@@ -1249,9 +1284,14 @@ def show_ml_models():
                 st.error(f"Error generating signals: {str(e)}")
 
 def show_portfolio():
-    st.title("📊 Multi-Strategy Portfolio")
+    st.markdown("""
+    <h1 style="text-align: center;">📊 MULTI-STRATEGY PORTFOLIO</h1>
+    <p style="text-align: center; color: #8b949e; font-size: 1.1rem; margin-bottom: 30px;">
+        组合优化 · <span style="color: #00ffff;">风险分散</span> · 权重配置 · 回测验证
+    </p>
+    """, unsafe_allow_html=True)
     
-    st.markdown("### Portfolio Construction & Optimization")
+    st.markdown("## 🎯 Portfolio Construction & Optimization")
     
     portfolio = st.session_state.portfolio
     
@@ -1332,9 +1372,14 @@ def show_portfolio():
                         st.exception(e)
 
 def show_live_trading():
-    st.title("⚡ Live Trading Engine")
+    st.markdown("""
+    <h1 style="text-align: center;">⚡ LIVE TRADING</h1>
+    <p style="text-align: center; color: #8b949e; font-size: 1.1rem; margin-bottom: 30px;">
+        <span style="color: #00ffff;">智能路由</span> · TWAP/VWAP · 冰山订单 · 实时执行
+    </p>
+    """, unsafe_allow_html=True)
     
-    st.warning("⚠️ Live trading with real capital carries significant risk. Start with paper trading first!")
+    st.warning("⚠️ 实盘交易存在重大风险！请先使用纸币交易模式充分测试")
     
     st.markdown("### Order Management System")
     
@@ -1411,9 +1456,14 @@ export EXCHANGE_SECRET="your_secret"
             st.button("⏹ Stop & Close All", disabled=True)
 
 def show_monitoring():
-    st.title("📡 Real-Time Monitoring & Alerts")
+    st.markdown("""
+    <h1 style="text-align: center;">📡 MONITORING & ALERTS</h1>
+    <p style="text-align: center; color: #8b949e; font-size: 1.1rem; margin-bottom: 30px;">
+        <span style="color: #00ffff;">Prometheus</span>指标 · 异常检测 · <span style="color: #00ff88;">Telegram</span>警报
+    </p>
+    """, unsafe_allow_html=True)
     
-    tab1, tab2, tab3 = st.tabs(["Metrics Dashboard", "Anomaly Detection", "Alerts"])
+    tab1, tab2, tab3 = st.tabs(["📊 Metrics Dashboard", "🔍 Anomaly Detection", "🔔 Alerts"])
     
     with tab1:
         st.markdown("### 📊 System Metrics")
