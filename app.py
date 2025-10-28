@@ -259,99 +259,230 @@ def show_backtesting():
         st.warning("⚠️ Please fetch data first from the Data Fetching page")
         return
     
-    symbol = st.selectbox("Select Symbol", list(st.session_state.data_cache.keys()))
-    df = st.session_state.data_cache[symbol]
+    tab1, tab2 = st.tabs(["Single Strategy", "Strategy Comparison"])
     
-    st.markdown("### Strategy Configuration")
-    
-    col1, col2 = st.columns(2)
-    
-    with col1:
-        strategy_type = st.selectbox(
-            "Select Strategy",
-            ["Volume Breakout", "Mean Reversion", "Trend Following"]
-        )
-    
-    with col2:
-        initial_capital = st.number_input("Initial Capital", 1000, 1000000, 10000)
-    
-    if strategy_type == "Volume Breakout":
+    with tab1:
+        symbol = st.selectbox("Select Symbol", list(st.session_state.data_cache.keys()))
+        df = st.session_state.data_cache[symbol]
+        
+        st.markdown("### Strategy Configuration")
+        
+        col1, col2 = st.columns(2)
+        
+        with col1:
+            strategy_type = st.selectbox(
+                "Select Strategy",
+                ["Volume Breakout", "Mean Reversion", "Trend Following"]
+            )
+        
+        with col2:
+            initial_capital = st.number_input("Initial Capital", 1000, 1000000, 10000)
+        
+        if strategy_type == "Volume Breakout":
+            col1, col2 = st.columns(2)
+            with col1:
+                volume_threshold = st.slider("Volume Threshold", 1.0, 5.0, 2.0, 0.1)
+            with col2:
+                ma_period = st.slider("MA Period", 10, 200, 50)
+            strategy = VolumeBreakoutStrategy(volume_threshold, ma_period)
+        
+        elif strategy_type == "Mean Reversion":
+            col1, col2 = st.columns(2)
+            with col1:
+                bb_period = st.slider("BB Period", 10, 50, 20)
+            with col2:
+                bb_std = st.slider("BB Std Dev", 1, 3, 2)
+            strategy = MeanReversionStrategy(bb_period, bb_std)
+        
+        else:
+            col1, col2 = st.columns(2)
+            with col1:
+                fast_ma = st.slider("Fast MA", 5, 50, 20)
+            with col2:
+                slow_ma = st.slider("Slow MA", 20, 200, 50)
+            strategy = TrendFollowingStrategy(fast_ma, slow_ma)
+        
         col1, col2 = st.columns(2)
         with col1:
-            volume_threshold = st.slider("Volume Threshold", 1.0, 5.0, 2.0, 0.1)
+            commission = st.number_input("Commission (%)", 0.0, 1.0, 0.1, 0.01) / 100
         with col2:
-            ma_period = st.slider("MA Period", 10, 200, 50)
-        strategy = VolumeBreakoutStrategy(volume_threshold, ma_period)
+            slippage = st.number_input("Slippage (%)", 0.0, 1.0, 0.05, 0.01) / 100
+        
+        if st.button("Run Backtest", type="primary"):
+            with st.spinner("Running backtest..."):
+                try:
+                    positions = strategy.generate_positions(df)
+                    
+                    backtest_engine = BacktestEngine(initial_capital, commission, slippage)
+                    portfolio = backtest_engine.run_backtest(df, positions)
+                    metrics = backtest_engine.calculate_metrics(portfolio)
+                    
+                    st.markdown("### 📊 Performance Metrics")
+                    
+                    col1, col2, col3, col4 = st.columns(4)
+                    col1.metric("Total Return", f"{metrics['Total Return (%)']:.2f}%")
+                    col2.metric("Sharpe Ratio", f"{metrics['Sharpe Ratio']:.2f}")
+                    col3.metric("Max Drawdown", f"{metrics['Max Drawdown (%)']:.2f}%")
+                    col4.metric("Win Rate", f"{metrics['Win Rate (%)']:.2f}%")
+                    
+                    col1, col2, col3, col4 = st.columns(4)
+                    col1.metric("Total Trades", int(metrics['Total Trades']))
+                    col2.metric("Profit Factor", f"{metrics['Profit Factor']:.2f}")
+                    col3.metric("Final Value", f"${metrics['Final Portfolio Value']:.2f}")
+                    col4.metric("Total PnL", f"${metrics['Total PnL']:.2f}")
+                    
+                    st.markdown("### 📈 Portfolio Value Over Time")
+                    portfolio_value = portfolio.value()
+                    fig = go.Figure()
+                    fig.add_trace(go.Scatter(x=portfolio_value.index, y=portfolio_value.values, 
+                                            mode='lines', name='Portfolio Value'))
+                    fig.update_layout(title="Portfolio Value", xaxis_title="Date", yaxis_title="Value ($)", height=400)
+                    st.plotly_chart(fig, use_container_width=True)
+                    
+                    st.markdown("### 📉 Drawdown")
+                    drawdown = portfolio.drawdown() * 100
+                    fig_dd = go.Figure()
+                    fig_dd.add_trace(go.Scatter(x=drawdown.index, y=drawdown.values, 
+                                               fill='tozeroy', name='Drawdown'))
+                    fig_dd.update_layout(title="Drawdown Over Time", xaxis_title="Date", yaxis_title="Drawdown (%)", height=300)
+                    st.plotly_chart(fig_dd, use_container_width=True)
+                    
+                    if metrics['Total Trades'] > 0:
+                        st.markdown("### 💰 Trade Analysis")
+                        trades_df = portfolio.trades.records_readable
+                        st.dataframe(trades_df, use_container_width=True)
+                    
+                    st.markdown("---")
+                    st.markdown("### 📥 Export Results")
+                    
+                    metrics_df = pd.DataFrame([metrics])
+                    csv_metrics = metrics_df.to_csv(index=False)
+                    
+                    col1, col2 = st.columns(2)
+                    with col1:
+                        st.download_button(
+                            label="📊 Download Metrics (CSV)",
+                            data=csv_metrics,
+                            file_name=f"{symbol}_{strategy_type}_metrics.csv",
+                            mime="text/csv"
+                        )
+                    
+                    with col2:
+                        if metrics['Total Trades'] > 0:
+                            csv_trades = trades_df.to_csv(index=False)
+                            st.download_button(
+                                label="💼 Download Trades (CSV)",
+                                data=csv_trades,
+                                file_name=f"{symbol}_{strategy_type}_trades.csv",
+                                mime="text/csv"
+                            )
+                    
+                except Exception as e:
+                    st.error(f"Error running backtest: {str(e)}")
+                    st.exception(e)
     
-    elif strategy_type == "Mean Reversion":
+    with tab2:
+        st.markdown("### 📊 Multi-Strategy Comparison")
+        st.info("💡 Compare all three strategies side-by-side on the same data")
+        
+        comp_symbol = st.selectbox("Select Symbol", list(st.session_state.data_cache.keys()), key="comp_symbol")
+        comp_df = st.session_state.data_cache[comp_symbol]
+        
         col1, col2 = st.columns(2)
         with col1:
-            bb_period = st.slider("BB Period", 10, 50, 20)
+            comp_capital = st.number_input("Initial Capital", 1000, 1000000, 10000, key="comp_capital")
         with col2:
-            bb_std = st.slider("BB Std Dev", 1, 3, 2)
-        strategy = MeanReversionStrategy(bb_period, bb_std)
-    
-    else:
-        col1, col2 = st.columns(2)
-        with col1:
-            fast_ma = st.slider("Fast MA", 5, 50, 20)
-        with col2:
-            slow_ma = st.slider("Slow MA", 20, 200, 50)
-        strategy = TrendFollowingStrategy(fast_ma, slow_ma)
-    
-    col1, col2 = st.columns(2)
-    with col1:
-        commission = st.number_input("Commission (%)", 0.0, 1.0, 0.1, 0.01) / 100
-    with col2:
-        slippage = st.number_input("Slippage (%)", 0.0, 1.0, 0.05, 0.01) / 100
-    
-    if st.button("Run Backtest", type="primary"):
-        with st.spinner("Running backtest..."):
-            try:
-                positions = strategy.generate_positions(df)
-                
-                backtest_engine = BacktestEngine(initial_capital, commission, slippage)
-                portfolio = backtest_engine.run_backtest(df, positions)
-                metrics = backtest_engine.calculate_metrics(portfolio)
-                
-                st.markdown("### 📊 Performance Metrics")
-                
-                col1, col2, col3, col4 = st.columns(4)
-                col1.metric("Total Return", f"{metrics['Total Return (%)']:.2f}%")
-                col2.metric("Sharpe Ratio", f"{metrics['Sharpe Ratio']:.2f}")
-                col3.metric("Max Drawdown", f"{metrics['Max Drawdown (%)']:.2f}%")
-                col4.metric("Win Rate", f"{metrics['Win Rate (%)']:.2f}%")
-                
-                col1, col2, col3, col4 = st.columns(4)
-                col1.metric("Total Trades", int(metrics['Total Trades']))
-                col2.metric("Profit Factor", f"{metrics['Profit Factor']:.2f}")
-                col3.metric("Final Value", f"${metrics['Final Portfolio Value']:.2f}")
-                col4.metric("Total PnL", f"${metrics['Total PnL']:.2f}")
-                
-                st.markdown("### 📈 Portfolio Value Over Time")
-                portfolio_value = portfolio.value()
-                fig = go.Figure()
-                fig.add_trace(go.Scatter(x=portfolio_value.index, y=portfolio_value.values, 
-                                        mode='lines', name='Portfolio Value'))
-                fig.update_layout(title="Portfolio Value", xaxis_title="Date", yaxis_title="Value ($)", height=400)
-                st.plotly_chart(fig, use_container_width=True)
-                
-                st.markdown("### 📉 Drawdown")
-                drawdown = portfolio.drawdown() * 100
-                fig_dd = go.Figure()
-                fig_dd.add_trace(go.Scatter(x=drawdown.index, y=drawdown.values, 
-                                           fill='tozeroy', name='Drawdown'))
-                fig_dd.update_layout(title="Drawdown Over Time", xaxis_title="Date", yaxis_title="Drawdown (%)", height=300)
-                st.plotly_chart(fig_dd, use_container_width=True)
-                
-                if metrics['Total Trades'] > 0:
-                    st.markdown("### 💰 Trade Analysis")
-                    trades_df = portfolio.trades.records_readable
-                    st.dataframe(trades_df, use_container_width=True)
-                
-            except Exception as e:
-                st.error(f"Error running backtest: {str(e)}")
-                st.exception(e)
+            comp_commission = st.number_input("Commission (%)", 0.0, 1.0, 0.1, 0.01, key="comp_commission") / 100
+        
+        if st.button("Compare All Strategies", type="primary"):
+            with st.spinner("Running comparison..."):
+                try:
+                    strategies = {
+                        "Volume Breakout": VolumeBreakoutStrategy(),
+                        "Mean Reversion": MeanReversionStrategy(),
+                        "Trend Following": TrendFollowingStrategy()
+                    }
+                    
+                    results = {}
+                    portfolios = {}
+                    
+                    for name, strategy in strategies.items():
+                        positions = strategy.generate_positions(comp_df)
+                        engine = BacktestEngine(comp_capital, comp_commission, 0.05/100)
+                        portfolio = engine.run_backtest(comp_df, positions)
+                        metrics = engine.calculate_metrics(portfolio)
+                        
+                        results[name] = metrics
+                        portfolios[name] = portfolio
+                    
+                    st.markdown("### 📊 Performance Comparison")
+                    
+                    comparison_data = []
+                    for name, metrics in results.items():
+                        comparison_data.append({
+                            "Strategy": name,
+                            "Total Return (%)": f"{metrics['Total Return (%)']:.2f}",
+                            "Sharpe Ratio": f"{metrics['Sharpe Ratio']:.2f}",
+                            "Max Drawdown (%)": f"{metrics['Max Drawdown (%)']:.2f}",
+                            "Win Rate (%)": f"{metrics['Win Rate (%)']:.2f}",
+                            "Total Trades": int(metrics['Total Trades']),
+                            "Profit Factor": f"{metrics['Profit Factor']:.2f}",
+                            "Final Value": f"${metrics['Final Portfolio Value']:.2f}"
+                        })
+                    
+                    comp_table = pd.DataFrame(comparison_data)
+                    st.dataframe(comp_table, use_container_width=True)
+                    
+                    st.markdown("### 📈 Portfolio Value Comparison")
+                    fig_comp = go.Figure()
+                    
+                    for name, portfolio in portfolios.items():
+                        portfolio_value = portfolio.value()
+                        fig_comp.add_trace(go.Scatter(
+                            x=portfolio_value.index,
+                            y=portfolio_value.values,
+                            mode='lines',
+                            name=name
+                        ))
+                    
+                    fig_comp.update_layout(
+                        title="Portfolio Value Over Time - All Strategies",
+                        xaxis_title="Date",
+                        yaxis_title="Value ($)",
+                        height=500
+                    )
+                    st.plotly_chart(fig_comp, use_container_width=True)
+                    
+                    st.markdown("### 📊 Returns Comparison")
+                    returns_data = {name: metrics['Total Return (%)'] for name, metrics in results.items()}
+                    fig_bar = go.Figure(data=[
+                        go.Bar(x=list(returns_data.keys()), y=list(returns_data.values()))
+                    ])
+                    fig_bar.update_layout(
+                        title="Total Returns by Strategy",
+                        xaxis_title="Strategy",
+                        yaxis_title="Return (%)",
+                        height=400
+                    )
+                    st.plotly_chart(fig_bar, use_container_width=True)
+                    
+                    best_strategy = max(results.items(), key=lambda x: x[1]['Total Return (%)'])
+                    st.success(f"🏆 Best Performing Strategy: **{best_strategy[0]}** with {best_strategy[1]['Total Return (%)']:.2f}% return")
+                    
+                    st.markdown("---")
+                    st.markdown("### 📥 Export Comparison Results")
+                    
+                    csv_comparison = comp_table.to_csv(index=False)
+                    st.download_button(
+                        label="📊 Download Comparison Report (CSV)",
+                        data=csv_comparison,
+                        file_name=f"{comp_symbol}_strategy_comparison.csv",
+                        mime="text/csv"
+                    )
+                    
+                except Exception as e:
+                    st.error(f"Error running comparison: {str(e)}")
+                    st.exception(e)
 
 def show_strategy_analysis():
     st.title("📊 Strategy Analysis")
@@ -453,67 +584,139 @@ def show_paper_trading():
     
     status = paper_engine.get_portfolio_status(current_prices)
     
-    col1, col2 = st.columns(2)
+    col1, col2, col3 = st.columns(3)
     with col1:
         st.metric("Cash", f"${paper_engine.current_capital:.2f}")
     with col2:
         st.metric("Total Value", f"${status['total_value']:.2f}", 
                  delta=f"{status['pnl_pct']:.2f}%")
-    
-    st.markdown("### 📝 Execute Trade")
-    
-    col1, col2, col3, col4 = st.columns(4)
-    
-    with col1:
-        symbol = st.selectbox("Symbol", list(st.session_state.data_cache.keys()))
-    with col2:
-        action = st.selectbox("Action", ["buy", "sell"])
     with col3:
-        quantity = st.number_input("Quantity", 0.0, 1000.0, 0.1, 0.01)
-    with col4:
+        total_pnl = status['total_value'] - status.get('initial_capital', 10000)
+        st.metric("Total PnL", f"${total_pnl:.2f}")
+    
+    st.markdown("---")
+    
+    col_left, col_right = st.columns([2, 1])
+    
+    with col_left:
+        st.markdown("### 📊 Market View")
+        selected_symbol = st.selectbox("Select Symbol to View", list(st.session_state.data_cache.keys()), key="market_view_symbol")
+        df_market = st.session_state.data_cache[selected_symbol]
+        
+        fig_candle = go.Figure(data=[go.Candlestick(
+            x=df_market.index[-100:],
+            open=df_market['open'][-100:],
+            high=df_market['high'][-100:],
+            low=df_market['low'][-100:],
+            close=df_market['close'][-100:]
+        )])
+        
+        if selected_symbol in status['positions']:
+            pos_data = status['positions'][selected_symbol]
+            fig_candle.add_hline(y=pos_data['avg_price'], line_dash="dash", 
+                               line_color="yellow", annotation_text="Your Entry Price")
+        
+        fig_candle.update_layout(
+            title=f"{selected_symbol} Price Chart (Last 100 candles)",
+            xaxis_title="Time",
+            yaxis_title="Price",
+            height=400,
+            xaxis_rangeslider_visible=False
+        )
+        st.plotly_chart(fig_candle, use_container_width=True)
+        
+        col_price1, col_price2, col_price3 = st.columns(3)
+        col_price1.metric("Current Price", f"${df_market['close'].iloc[-1]:.2f}")
+        col_price2.metric("24h High", f"${df_market['high'][-24:].max():.2f}")
+        col_price3.metric("24h Low", f"${df_market['low'][-24:].min():.2f}")
+    
+    with col_right:
+        st.markdown("### 📝 Execute Trade")
+        
+        symbol = st.selectbox("Symbol", list(st.session_state.data_cache.keys()), key="trade_symbol")
+        action = st.selectbox("Action", ["buy", "sell"])
+        
         df = st.session_state.data_cache[symbol]
         current_price = df['close'].iloc[-1]
+        
+        quantity = st.number_input("Quantity", 0.0, 1000.0, 0.1, 0.01)
         price = st.number_input("Price", 0.0, 1000000.0, float(current_price))
+        
+        estimated_cost = quantity * price
+        st.info(f"Estimated Cost: ${estimated_cost:.2f}")
+        
+        if st.button("Execute Trade", type="primary", use_container_width=True):
+            trade = paper_engine.execute_trade(symbol, action, quantity, price, datetime.now())
+            if trade['status'] == 'executed':
+                st.success(f"✅ {action.upper()} {quantity} {symbol} @ ${price:.2f}")
+            else:
+                st.error(f"❌ {trade['reason']}")
+        
+        st.markdown("---")
+        st.markdown("**Quick Actions:**")
+        quick_amount = st.number_input("Quick Trade Amount", 100.0, 10000.0, 1000.0, 100.0)
+        
+        col_buy, col_sell = st.columns(2)
+        with col_buy:
+            if st.button("🟢 Market Buy", use_container_width=True):
+                qty = quick_amount / current_price
+                trade = paper_engine.execute_trade(symbol, "buy", qty, current_price, datetime.now())
+                if trade['status'] == 'executed':
+                    st.success(f"Bought {qty:.4f}")
+        
+        with col_sell:
+            if st.button("🔴 Market Sell", use_container_width=True):
+                qty = quick_amount / current_price
+                trade = paper_engine.execute_trade(symbol, "sell", qty, current_price, datetime.now())
+                if trade['status'] == 'executed':
+                    st.success(f"Sold {qty:.4f}")
     
-    if st.button("Execute Trade", type="primary"):
-        trade = paper_engine.execute_trade(symbol, action, quantity, price, datetime.now())
-        if trade['status'] == 'executed':
-            st.success(f"Trade executed: {action.upper()} {quantity} {symbol} @ ${price:.2f}")
+    st.markdown("---")
+    
+    col_pos, col_hist = st.columns(2)
+    
+    with col_pos:
+        st.markdown("### 📊 Current Positions")
+        if status['positions']:
+            positions_df = pd.DataFrame([
+                {
+                    'Symbol': symbol,
+                    'Quantity': data['quantity'],
+                    'Avg Price': f"${data['avg_price']:.2f}",
+                    'Current Price': f"${data.get('current_price', data['avg_price']):.2f}",
+                    'PnL': f"${data.get('unrealized_pnl', 0):.2f}"
+                }
+                for symbol, data in status['positions'].items()
+            ])
+            st.dataframe(positions_df, use_container_width=True)
         else:
-            st.error(f"Trade rejected: {trade['reason']}")
+            st.info("No open positions")
     
-    st.markdown("### 📊 Current Positions")
-    if status['positions']:
-        positions_df = pd.DataFrame([
-            {
-                'Symbol': symbol,
-                'Quantity': data['quantity'],
-                'Avg Price': f"${data['avg_price']:.2f}",
-                'Current Price': f"${data.get('current_price', data['avg_price']):.2f}",
-                'Unrealized PnL': f"${data.get('unrealized_pnl', 0):.2f}",
-                'Entry Time': data['entry_time']
-            }
-            for symbol, data in status['positions'].items()
-        ])
-        st.dataframe(positions_df, use_container_width=True)
-    else:
-        st.info("No open positions")
+    with col_hist:
+        st.markdown("### 📜 Recent Trades")
+        trade_history = paper_engine.get_trade_history()
+        if not trade_history.empty:
+            st.dataframe(trade_history.tail(10), use_container_width=True)
+        else:
+            st.info("No trades yet")
     
-    st.markdown("### 📜 Trade History")
-    trade_history = paper_engine.get_trade_history()
-    if not trade_history.empty:
-        st.dataframe(trade_history, use_container_width=True)
-    else:
-        st.info("No trades yet")
-    
-    st.markdown("### 📈 Portfolio History")
+    st.markdown("### 📈 Portfolio Performance")
     portfolio_history = paper_engine.get_portfolio_history()
     if not portfolio_history.empty:
         fig = go.Figure()
-        fig.add_trace(go.Scatter(x=portfolio_history['timestamp'], 
-                                y=portfolio_history['total_value'],
-                                mode='lines', name='Total Value'))
-        fig.update_layout(title="Portfolio Value Over Time", xaxis_title="Time", yaxis_title="Value ($)")
+        fig.add_trace(go.Scatter(
+            x=portfolio_history['timestamp'], 
+            y=portfolio_history['total_value'],
+            mode='lines',
+            name='Total Value',
+            fill='tozeroy'
+        ))
+        fig.update_layout(
+            title="Portfolio Value Over Time",
+            xaxis_title="Time",
+            yaxis_title="Value ($)",
+            height=300
+        )
         st.plotly_chart(fig, use_container_width=True)
     
     if st.button("Reset Paper Trading", type="secondary"):

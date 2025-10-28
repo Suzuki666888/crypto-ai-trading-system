@@ -12,6 +12,11 @@ An automated cryptocurrency trading system with comprehensive backtesting, risk 
   - Live trading execution engine (OMS, TWAP/VWAP/Iceberg routing)
   - Real-time monitoring (Prometheus metrics, anomaly detection, Telegram alerts)
 - Extended Streamlit dashboard from 6 to 11 pages (added 5 Phase 2 pages)
+- ✅ MVP Optimizations (Latest):
+  - **Batch Data Fetching**: Multi-symbol parallel data retrieval with progress tracking
+  - **Strategy Comparison**: Side-by-side backtesting of all 3 strategies with visual comparisons
+  - **Enhanced Paper Trading**: Real-time candlestick charts with entry price markers, quick trade buttons
+  - **CSV Export**: Download backtest metrics, trades, and comparison reports
 
 ## Project Architecture
 
@@ -64,9 +69,12 @@ modules/
 - Realistic backtesting with commission/slippage
 - Walk-forward validation
 - Monte Carlo risk simulation
-- Paper trading mode
+- Paper trading mode with real-time charts
 - Kelly Criterion position sizing
 - Comprehensive risk management
+- Batch data fetching for multiple symbols
+- Multi-strategy comparison and visualization
+- CSV export for backtest results
 
 ## Configuration
 - Server runs on port 5000
