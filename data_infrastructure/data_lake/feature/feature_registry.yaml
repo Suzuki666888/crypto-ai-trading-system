@@ -1,0 +1,93 @@
+# Feature Registry
+# Central catalog of all features with metadata
+
+version: v1
+last_updated: 2025-10-28
+
+feature_groups:
+  technical_indicators:
+    description: "Technical analysis indicators (trend, momentum, volatility)"
+    owner: quant_team
+    
+  microstructure:
+    description: "Market microstructure features (orderbook, spread, depth)"
+    owner: ml_team
+    
+  statistical:
+    description: "Statistical features (returns, volatility, correlations)"
+    owner: ml_team
+    
+  time_features:
+    description: "Time-based features (hour, day, session indicators)"
+    owner: data_team
+    
+  cross_asset:
+    description: "Cross-asset features (correlations, ratios)"
+    owner: quant_team
+    
+  onchain:
+    description: "On-chain metrics (network activity, flows)"
+    owner: data_team
+
+features:
+  - name: rsi_14
+    version: v1
+    type: technical_indicator
+    category: momentum
+    data_type: float64
+    valid_range: [0, 100]
+    calculation_window: 14_periods
+    dependencies:
+      - close_price
+    description: "14-period Relative Strength Index"
+    formula: "RSI = 100 - (100 / (1 + RS)), RS = avg_gain / avg_loss"
+    owner: quant_team
+    created_at: "2025-10-28"
+    tags: [overbought, oversold, momentum]
+    
+  - name: macd
+    version: v1
+    type: technical_indicator
+    category: trend
+    data_type: float64
+    valid_range: [-1000, 1000]
+    calculation_window: 26_periods
+    dependencies:
+      - close_price
+    description: "MACD (Moving Average Convergence Divergence)"
+    formula: "MACD = EMA(12) - EMA(26)"
+    owner: quant_team
+    created_at: "2025-10-28"
+    tags: [trend, momentum]
+    
+  - name: bb_width
+    version: v1
+    type: technical_indicator
+    category: volatility
+    data_type: float64
+    valid_range: [0, 1]
+    calculation_window: 20_periods
+    dependencies:
+      - close_price
+    description: "Bollinger Bands Width (normalized)"
+    formula: "(bb_upper - bb_lower) / bb_middle"
+    owner: quant_team
+    created_at: "2025-10-28"
+    tags: [volatility, bollinger]
+    
+  - name: orderbook_imbalance
+    version: v1
+    type: microstructure
+    category: liquidity
+    data_type: float64
+    valid_range: [-1, 1]
+    calculation_window: snapshot
+    dependencies:
+      - orderbook_snapshot
+    description: "Order flow imbalance from top 10 levels"
+    formula: "(bid_vol - ask_vol) / (bid_vol + ask_vol)"
+    owner: ml_team
+    created_at: "2025-10-28"
+    tags: [orderbook, liquidity, imbalance]
+
+# Add more features here as they are developed

@@ -1,0 +1,16 @@
+{
+  "snapshot_id": "backtest_20251028_momentum_v3",
+  "created_at": "2025-10-28T10:00:00Z",
+  "purpose": "momentum_strategy_validation",
+  "strategy_version": "v3",
+  "symbols": [
+    "BTC-USDT",
+    "ETH-USDT"
+  ],
+  "period": [
+    "2025-01-01",
+    "2025-10-28"
+  ],
+  "timeframe": "5m",
+  "total_candles": 245678
+}

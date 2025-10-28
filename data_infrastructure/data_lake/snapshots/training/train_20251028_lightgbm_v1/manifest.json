@@ -1,0 +1,38 @@
+{
+  "snapshot_id": "train_20251028_lightgbm_v1",
+  "version": "1.0.0",
+  "created_at": "2025-10-28T08:00:00Z",
+  "purpose": "lightgbm_model_training",
+  "files": [
+    {
+      "path": "data/clean_trades.parquet",
+      "size_bytes": 1234567890,
+      "checksum": "sha256:abc123def456...",
+      "record_count": 987654,
+      "columns": [
+        "timestamp",
+        "symbol",
+        "price",
+        "volume",
+        "side"
+      ]
+    },
+    {
+      "path": "data/features_v1.parquet",
+      "size_bytes": 2345678901,
+      "checksum": "sha256:def456ghi789...",
+      "record_count": 987654,
+      "columns": [
+        "timestamp",
+        "symbol",
+        "rsi_14",
+        "macd",
+        "bb_width"
+      ]
+    }
+  ],
+  "total_size_bytes": 3580246791,
+  "total_files": 2,
+  "integrity_verified": true,
+  "verification_timestamp": "2025-10-28T08:05:00Z"
+}
