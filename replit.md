@@ -4,6 +4,35 @@
 An automated cryptocurrency trading system with comprehensive backtesting, risk management, and paper trading capabilities. Built with Python and Streamlit, integrating multiple exchanges via CCXT.
 
 ## Recent Changes (October 28, 2025)
+
+### 🎨 UI/UX Redesign (Latest)
+- **赛博朋克科技风格主题**：完全重新设计的用户界面
+  - 深色暗黑背景渐变（#0a0e27 → #1a1f3a）
+  - 霓虹青色（#00ffff）和霓虹绿（#00ff88）作为主要强调色
+  - 所有文字标题添加发光动画效果
+  - 玻璃态卡片设计（backdrop-filter blur效果）
+  
+- **视觉增强元素**：
+  - 交互式按钮：渐变背景 + 悬停发光效果 + 阴影动画
+  - 自定义滚动条：青绿渐变设计
+  - Tab标签：选中状态发光边框
+  - 进度条：彩虹渐变动画
+  - 状态指示器：带脉冲动画的圆点（在线/离线/警告）
+  
+- **主页全新设计**：
+  - 大气欢迎横幅（4rem超大标题）
+  - 4列系统状态仪表盘卡片
+  - 6个核心功能展示卡片（2列布局）
+  - 技术栈展示（4列网格）
+  - 5步快速开始指南（编号卡片布局）
+  - 风险提示警告框
+  
+- **所有11个页面标题优化**：
+  - 居中对齐的大标题设计
+  - 双语描述行（中文 + 技术关键词高亮）
+  - 统一的视觉风格和间距
+
+### 🚀 Phase 1-2 功能完成
 - ✅ Phase 1 (MVP): Complete trading system with data fetching, strategies, backtesting, risk management, paper trading
 - ✅ Phase 2 (Advanced): Completed all advanced features
   - On-chain data integration (Glassnode/Nansen APIs with mock fallback)
