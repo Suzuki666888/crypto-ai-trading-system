@@ -117,56 +117,140 @@ def show_home():
 def show_data_fetching():
     st.title("📥 Data Fetching")
     
-    col1, col2 = st.columns(2)
+    tab1, tab2 = st.tabs(["Single Symbol", "Batch Fetching"])
     
-    with col1:
-        exchange = st.selectbox("Select Exchange", ["binance", "okx", "bybit"])
-        symbol = st.text_input("Trading Pair", "BTC/USDT")
+    with tab1:
+        col1, col2 = st.columns(2)
+        
+        with col1:
+            exchange = st.selectbox("Select Exchange", ["binance", "okx", "bybit"])
+            symbol = st.text_input("Trading Pair", "BTC/USDT")
+        
+        with col2:
+            timeframe = st.selectbox("Timeframe", ["1m", "5m", "15m", "1h", "4h", "1d"])
+            days_back = st.slider("Days of Historical Data", 1, 365, 30)
+        
+        if st.button("Fetch Data", type="primary"):
+            with st.spinner(f"Fetching data from {exchange}..."):
+                try:
+                    fetcher = DataFetcher()
+                    since = datetime.now() - timedelta(days=days_back)
+                    df = fetcher.fetch_ohlcv(exchange, symbol, timeframe, since)
+                    
+                    df = FeatureEngineering.add_all_features(df)
+                    
+                    st.session_state.data_cache[symbol] = df
+                    
+                    st.success(f"Successfully fetched {len(df)} candles")
+                    
+                    col1, col2, col3, col4 = st.columns(4)
+                    col1.metric("Data Points", len(df))
+                    col2.metric("Start Date", df.index[0].strftime("%Y-%m-%d"))
+                    col3.metric("End Date", df.index[-1].strftime("%Y-%m-%d"))
+                    col4.metric("Features", len(df.columns))
+                    
+                    st.markdown("### 📊 Price Chart")
+                    fig = go.Figure(data=[go.Candlestick(
+                        x=df.index,
+                        open=df['open'],
+                        high=df['high'],
+                        low=df['low'],
+                        close=df['close']
+                    )])
+                    fig.update_layout(title=f"{symbol} Price Chart", xaxis_title="Date", yaxis_title="Price", height=500)
+                    st.plotly_chart(fig, use_container_width=True)
+                    
+                    st.markdown("### 📈 Volume Chart")
+                    fig_volume = go.Figure(data=[go.Bar(x=df.index, y=df['volume'])])
+                    fig_volume.update_layout(title="Volume", xaxis_title="Date", yaxis_title="Volume", height=300)
+                    st.plotly_chart(fig_volume, use_container_width=True)
+                    
+                    st.markdown("### 📋 Recent Data")
+                    st.dataframe(df.tail(20), use_container_width=True)
+                    
+                except Exception as e:
+                    st.error(f"Error fetching data: {str(e)}")
     
-    with col2:
-        timeframe = st.selectbox("Timeframe", ["1m", "5m", "15m", "1h", "4h", "1d"])
-        days_back = st.slider("Days of Historical Data", 1, 365, 30)
-    
-    if st.button("Fetch Data", type="primary"):
-        with st.spinner(f"Fetching data from {exchange}..."):
-            try:
+    with tab2:
+        st.markdown("### 📦 Batch Data Fetching")
+        st.info("💡 Fetch multiple trading pairs at once to save time")
+        
+        col1, col2 = st.columns(2)
+        
+        with col1:
+            batch_exchange = st.selectbox("Exchange", ["binance", "okx", "bybit"], key="batch_exchange")
+            symbols_input = st.text_area(
+                "Trading Pairs (one per line)",
+                "BTC/USDT\nETH/USDT\nSOL/USDT\nBNB/USDT",
+                height=150
+            )
+        
+        with col2:
+            batch_timeframe = st.selectbox("Timeframe", ["1m", "5m", "15m", "1h", "4h", "1d"], key="batch_timeframe")
+            batch_days = st.slider("Days of Data", 1, 365, 30, key="batch_days")
+        
+        if st.button("Fetch All Symbols", type="primary"):
+            symbols = [s.strip() for s in symbols_input.split('\n') if s.strip()]
+            
+            if not symbols:
+                st.error("Please enter at least one trading pair")
+            else:
+                progress_bar = st.progress(0)
+                status_text = st.empty()
+                
                 fetcher = DataFetcher()
-                since = datetime.now() - timedelta(days=days_back)
-                df = fetcher.fetch_ohlcv(exchange, symbol, timeframe, since)
+                since = datetime.now() - timedelta(days=batch_days)
                 
-                df = FeatureEngineering.add_all_features(df)
+                successful = 0
+                failed = 0
                 
-                st.session_state.data_cache[symbol] = df
+                for idx, symbol in enumerate(symbols):
+                    status_text.text(f"Fetching {symbol}... ({idx + 1}/{len(symbols)})")
+                    progress_bar.progress((idx + 1) / len(symbols))
+                    
+                    try:
+                        df = fetcher.fetch_ohlcv(batch_exchange, symbol, batch_timeframe, since)
+                        df = FeatureEngineering.add_all_features(df)
+                        st.session_state.data_cache[symbol] = df
+                        successful += 1
+                    except Exception as e:
+                        st.warning(f"Failed to fetch {symbol}: {str(e)}")
+                        failed += 1
                 
-                st.success(f"Successfully fetched {len(df)} candles")
+                status_text.empty()
+                progress_bar.empty()
                 
-                col1, col2, col3, col4 = st.columns(4)
-                col1.metric("Data Points", len(df))
-                col2.metric("Start Date", df.index[0].strftime("%Y-%m-%d"))
-                col3.metric("End Date", df.index[-1].strftime("%Y-%m-%d"))
-                col4.metric("Features", len(df.columns))
+                if successful > 0:
+                    st.success(f"✅ Successfully fetched {successful} symbols!")
+                if failed > 0:
+                    st.error(f"❌ Failed to fetch {failed} symbols")
                 
-                st.markdown("### 📊 Price Chart")
-                fig = go.Figure(data=[go.Candlestick(
-                    x=df.index,
-                    open=df['open'],
-                    high=df['high'],
-                    low=df['low'],
-                    close=df['close']
-                )])
-                fig.update_layout(title=f"{symbol} Price Chart", xaxis_title="Date", yaxis_title="Price", height=500)
-                st.plotly_chart(fig, use_container_width=True)
+                st.markdown("### 📊 Fetched Symbols")
+                summary_data = []
+                for symbol in symbols:
+                    if symbol in st.session_state.data_cache:
+                        df = st.session_state.data_cache[symbol]
+                        summary_data.append({
+                            "Symbol": symbol,
+                            "Data Points": len(df),
+                            "Start Date": df.index[0].strftime("%Y-%m-%d"),
+                            "End Date": df.index[-1].strftime("%Y-%m-%d"),
+                            "Current Price": f"${df['close'].iloc[-1]:.2f}"
+                        })
                 
-                st.markdown("### 📈 Volume Chart")
-                fig_volume = go.Figure(data=[go.Bar(x=df.index, y=df['volume'])])
-                fig_volume.update_layout(title="Volume", xaxis_title="Date", yaxis_title="Volume", height=300)
-                st.plotly_chart(fig_volume, use_container_width=True)
-                
-                st.markdown("### 📋 Recent Data")
-                st.dataframe(df.tail(20), use_container_width=True)
-                
-            except Exception as e:
-                st.error(f"Error fetching data: {str(e)}")
+                if summary_data:
+                    st.dataframe(pd.DataFrame(summary_data), use_container_width=True)
+    
+    if st.session_state.data_cache:
+        st.markdown("---")
+        st.markdown("### 💾 Cached Data")
+        cached_symbols = list(st.session_state.data_cache.keys())
+        st.info(f"Currently cached: {', '.join(cached_symbols)}")
+        
+        if st.button("Clear All Cache"):
+            st.session_state.data_cache = {}
+            st.success("Cache cleared!")
+            st.rerun()
 
 def show_backtesting():
     st.title("🧪 Backtesting Engine")
