@@ -16,6 +16,7 @@ from modules.ml_models import MLTradingModel, MLStrategy
 from modules.portfolio import MultiStrategyPortfolio, PortfolioRiskAggregator
 from modules.live_trading import OrderManagementSystem, SmartOrderRouter, LiveTradingEngine
 from modules.monitoring import PrometheusMetrics, AnomalyDetector, TelegramAlertsBot
+from modules.strategy_presets import StrategyPresetManager, DefaultPresets
 
 st.set_page_config(
     page_title="AI Crypto Trading System",
@@ -37,6 +38,9 @@ if 'telegram_bot' not in st.session_state:
     st.session_state.telegram_bot = TelegramAlertsBot()
 if 'anomaly_detector' not in st.session_state:
     st.session_state.anomaly_detector = AnomalyDetector()
+if 'preset_manager' not in st.session_state:
+    st.session_state.preset_manager = StrategyPresetManager()
+    DefaultPresets.initialize_defaults(st.session_state.preset_manager)
 
 def main():
     st.sidebar.title("📊 Navigation")

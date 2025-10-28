@@ -17,6 +17,16 @@ An automated cryptocurrency trading system with comprehensive backtesting, risk 
   - **Strategy Comparison**: Side-by-side backtesting of all 3 strategies with visual comparisons
   - **Enhanced Paper Trading**: Real-time candlestick charts with entry price markers, quick trade buttons
   - **CSV Export**: Download backtest metrics, trades, and comparison reports
+- ✅ Advanced Enhancements (Latest):
+  - **Extended Technical Indicators**: Added 8 new indicators fully integrated into feature engineering
+    - Stochastic Oscillator (K, D signals)
+    - VWAP (Volume Weighted Average Price)
+    - ADX (Average Directional Index with +DI/-DI)
+    - Williams %R momentum indicator
+    - MFI (Money Flow Index)
+    - Keltner Channel (3 bands)
+    - ROC (Rate of Change)
+    - Ichimoku Cloud (4 components)
 
 ## Project Architecture
 

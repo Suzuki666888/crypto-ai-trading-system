@@ -1,9 +1,10 @@
 import pandas as pd
 import numpy as np
-from ta.trend import SMAIndicator, EMAIndicator, MACD
-from ta.momentum import RSIIndicator, StochasticOscillator
-from ta.volume import VolumeWeightedAveragePrice, OnBalanceVolumeIndicator
-from ta.volatility import BollingerBands, AverageTrueRange
+from ta.trend import SMAIndicator, EMAIndicator, MACD, ADXIndicator, IchimokuIndicator
+from ta.momentum import RSIIndicator, StochasticOscillator, WilliamsRIndicator, ROCIndicator
+from ta.volume import VolumeWeightedAveragePrice, OnBalanceVolumeIndicator, MFIIndicator
+from ta.volatility import BollingerBands, AverageTrueRange, KeltnerChannel
+from ta.others import DailyReturnIndicator
 
 class FeatureEngineering:
     @staticmethod
@@ -58,6 +59,64 @@ class FeatureEngineering:
         return df
     
     @staticmethod
+    def add_stochastic(df: pd.DataFrame, period: int = 14) -> pd.DataFrame:
+        stoch = StochasticOscillator(high=df['high'], low=df['low'], close=df['close'], window=period)
+        df['stoch_k'] = stoch.stoch()
+        df['stoch_d'] = stoch.stoch_signal()
+        return df
+    
+    @staticmethod
+    def add_vwap(df: pd.DataFrame) -> pd.DataFrame:
+        if 'volume' in df.columns:
+            vwap = VolumeWeightedAveragePrice(high=df['high'], low=df['low'], close=df['close'], volume=df['volume'])
+            df['vwap'] = vwap.volume_weighted_average_price()
+        return df
+    
+    @staticmethod
+    def add_adx(df: pd.DataFrame, period: int = 14) -> pd.DataFrame:
+        adx = ADXIndicator(high=df['high'], low=df['low'], close=df['close'], window=period)
+        df['adx'] = adx.adx()
+        df['adx_pos'] = adx.adx_pos()
+        df['adx_neg'] = adx.adx_neg()
+        return df
+    
+    @staticmethod
+    def add_williams_r(df: pd.DataFrame, period: int = 14) -> pd.DataFrame:
+        williams = WilliamsRIndicator(high=df['high'], low=df['low'], close=df['close'], lbp=period)
+        df['williams_r'] = williams.williams_r()
+        return df
+    
+    @staticmethod
+    def add_mfi(df: pd.DataFrame, period: int = 14) -> pd.DataFrame:
+        if 'volume' in df.columns:
+            mfi = MFIIndicator(high=df['high'], low=df['low'], close=df['close'], volume=df['volume'], window=period)
+            df['mfi'] = mfi.money_flow_index()
+        return df
+    
+    @staticmethod
+    def add_keltner_channel(df: pd.DataFrame, period: int = 20) -> pd.DataFrame:
+        keltner = KeltnerChannel(high=df['high'], low=df['low'], close=df['close'], window=period)
+        df['keltner_upper'] = keltner.keltner_channel_hband()
+        df['keltner_middle'] = keltner.keltner_channel_mband()
+        df['keltner_lower'] = keltner.keltner_channel_lband()
+        return df
+    
+    @staticmethod
+    def add_roc(df: pd.DataFrame, period: int = 12) -> pd.DataFrame:
+        roc = ROCIndicator(close=df['close'], window=period)
+        df['roc'] = roc.roc()
+        return df
+    
+    @staticmethod
+    def add_ichimoku(df: pd.DataFrame) -> pd.DataFrame:
+        ichimoku = IchimokuIndicator(high=df['high'], low=df['low'])
+        df['ichimoku_a'] = ichimoku.ichimoku_a()
+        df['ichimoku_b'] = ichimoku.ichimoku_b()
+        df['ichimoku_base'] = ichimoku.ichimoku_base_line()
+        df['ichimoku_conversion'] = ichimoku.ichimoku_conversion_line()
+        return df
+    
+    @staticmethod
     def add_all_features(df: pd.DataFrame) -> pd.DataFrame:
         df = FeatureEngineering.add_moving_averages(df)
         df = FeatureEngineering.add_rsi(df)
@@ -66,6 +125,14 @@ class FeatureEngineering:
         df = FeatureEngineering.add_volume_features(df)
         df = FeatureEngineering.add_atr(df)
         df = FeatureEngineering.add_price_changes(df)
+        df = FeatureEngineering.add_stochastic(df)
+        df = FeatureEngineering.add_vwap(df)
+        df = FeatureEngineering.add_adx(df)
+        df = FeatureEngineering.add_williams_r(df)
+        df = FeatureEngineering.add_mfi(df)
+        df = FeatureEngineering.add_keltner_channel(df)
+        df = FeatureEngineering.add_roc(df)
+        df = FeatureEngineering.add_ichimoku(df)
         
         df = df.bfill().fillna(0)
         
