@@ -20,9 +20,20 @@ from modules.strategy_presets import StrategyPresetManager, DefaultPresets
 
 st.set_page_config(
     page_title="AI Crypto Trading System",
-    page_icon="📈",
-    layout="wide"
+    page_icon="🚀",
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
+
+# 注入自定义CSS
+def load_custom_css():
+    try:
+        with open('styles/custom.css') as f:
+            st.markdown(f'<style>{f.read()}</style>', unsafe_allow_html=True)
+    except FileNotFoundError:
+        pass
+
+load_custom_css()
 
 if 'data_cache' not in st.session_state:
     st.session_state.data_cache = {}
@@ -43,17 +54,41 @@ if 'preset_manager' not in st.session_state:
     DefaultPresets.initialize_defaults(st.session_state.preset_manager)
 
 def main():
-    st.sidebar.title("📊 Navigation")
+    # 侧边栏设计
+    st.sidebar.markdown("""
+    <div style="text-align: center; padding: 20px 0;">
+        <h2 style="color: #00ffff; margin: 0; font-size: 1.8rem; text-transform: uppercase; letter-spacing: 2px;">
+            🚀 NAVIGATION
+        </h2>
+        <p style="color: #8b949e; font-size: 0.8rem; margin-top: 5px;">
+            量化交易控制台
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
     
-    st.sidebar.markdown("### 📈 Phase 1 (MVP)")
+    st.sidebar.markdown("---")
+    
+    st.sidebar.markdown("""
+    <div style="margin: 15px 0;">
+        <h4 style="color: #00ff88; text-transform: uppercase; letter-spacing: 1px; font-size: 0.9rem;">
+            📈 CORE MODULES
+        </h4>
+    </div>
+    """, unsafe_allow_html=True)
     mvp_pages = ["🏠 Home", "📥 Data Fetching", "🧪 Backtesting", "📊 Strategy Analysis", "💼 Paper Trading", "⚙️ Risk Management"]
     
-    st.sidebar.markdown("### 🚀 Phase 2 (Advanced)")
+    st.sidebar.markdown("""
+    <div style="margin: 15px 0;">
+        <h4 style="color: #ff00ff; text-transform: uppercase; letter-spacing: 1px; font-size: 0.9rem;">
+            🚀 ADVANCED FEATURES
+        </h4>
+    </div>
+    """, unsafe_allow_html=True)
     advanced_pages = ["🔗 On-Chain Data", "🤖 ML Models", "📊 Multi-Strategy Portfolio", "⚡ Live Trading", "📡 Monitoring"]
     
     all_pages = mvp_pages + advanced_pages
     
-    page = st.sidebar.radio("Select Page", all_pages)
+    page = st.sidebar.radio("Select Page", all_pages, label_visibility="collapsed")
     
     if page == "🏠 Home":
         show_home()
@@ -79,44 +114,268 @@ def main():
         show_monitoring()
 
 def show_home():
-    st.title("🚀 AI-Powered Crypto Trading System")
-    st.markdown("### Automated Trading with Advanced Backtesting & Risk Management")
+    # 顶部欢迎区域
+    st.markdown("""
+    <div style="text-align: center; padding: 40px 0 60px 0;">
+        <h1 style="font-size: 4rem; margin-bottom: 10px;">🚀 AI CRYPTO TRADING SYSTEM</h1>
+        <p style="font-size: 1.3rem; color: #8b949e; margin-top: 0;">
+            <span style="color: #00ffff;">下一代</span>量化交易平台 · 
+            <span style="color: #00ff88;">人工智能</span>驱动 · 
+            <span style="color: #ff00ff;">企业级</span>架构
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
     
-    col1, col2, col3 = st.columns(3)
+    # 系统状态仪表盘
+    st.markdown("## 📊 SYSTEM STATUS")
+    col1, col2, col3, col4 = st.columns(4)
     
     with col1:
-        st.info("**📥 Data Layer**\n\nMulti-exchange integration (Binance, OKX, Bybit) with CCXT for historical OHLCV data")
+        st.markdown("""
+        <div class="data-card">
+            <div style="text-align: center;">
+                <div style="font-size: 2.5rem;">⚡</div>
+                <h3 style="color: #00ffff; margin: 10px 0;">系统状态</h3>
+                <div class="status-indicator status-online"></div>
+                <span style="color: #00ff88; font-weight: 700;">在线运行</span>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
     
     with col2:
-        st.success("**🧪 Backtesting**\n\nVectorbt-powered backtesting with realistic slippage, commissions & walk-forward validation")
+        st.markdown("""
+        <div class="data-card">
+            <div style="text-align: center;">
+                <div style="font-size: 2.5rem;">🔗</div>
+                <h3 style="color: #00ffff; margin: 10px 0;">交易所连接</h3>
+                <div style="color: #ffffff; font-size: 2rem; font-weight: 700;">3</div>
+                <span style="color: #8b949e;">Binance · OKX · Bybit</span>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
     
     with col3:
-        st.warning("**⚡ Strategies**\n\n3 built-in strategies: Volume Breakout, Mean Reversion, Trend Following")
+        st.markdown("""
+        <div class="data-card">
+            <div style="text-align: center;">
+                <div style="font-size: 2.5rem;">🤖</div>
+                <h3 style="color: #00ffff; margin: 10px 0;">AI模型</h3>
+                <div style="color: #ffffff; font-size: 2rem; font-weight: 700;">2</div>
+                <span style="color: #8b949e;">LightGBM · XGBoost</span>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
     
-    st.markdown("---")
-    st.markdown("### 🎯 System Features")
+    with col4:
+        st.markdown("""
+        <div class="data-card">
+            <div style="text-align: center;">
+                <div style="font-size: 2.5rem;">📈</div>
+                <h3 style="color: #00ffff; margin: 10px 0;">技术指标</h3>
+                <div style="color: #ffffff; font-size: 2rem; font-weight: 700;">20+</div>
+                <span style="color: #8b949e;">高级技术分析</span>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
     
-    features = {
-        "Data Integration": "Real-time & historical data from major exchanges",
-        "Feature Engineering": "Technical indicators (MA, RSI, MACD, Bollinger Bands, Volume)",
-        "Backtesting Engine": "High-performance vectorized backtesting with realistic market simulation",
-        "Risk Management": "Position sizing, stop-loss, max drawdown controls",
-        "Paper Trading": "Simulate live trading without real capital",
-        "Walk-Forward Analysis": "Prevent overfitting with proper validation"
-    }
+    st.markdown("<br>", unsafe_allow_html=True)
     
-    for feature, description in features.items():
-        st.markdown(f"**{feature}**: {description}")
+    # 核心功能展示
+    st.markdown("## 🎯 CORE CAPABILITIES")
     
-    st.markdown("---")
-    st.markdown("### 📚 Quick Start Guide")
+    col1, col2 = st.columns(2)
+    
+    with col1:
+        st.markdown("""
+        <div class="data-card">
+            <h3>📥 MULTI-EXCHANGE DATA LAYER</h3>
+            <p style="color: #8b949e; line-height: 1.8;">
+                • 实时与历史数据整合<br>
+                • CCXT统一API接口<br>
+                • 批量多币种数据获取<br>
+                • 高性能并行处理
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        st.markdown("""
+        <div class="data-card">
+            <h3>🧪 ADVANCED BACKTESTING ENGINE</h3>
+            <p style="color: #8b949e; line-height: 1.8;">
+                • VectorBT高性能向量化回测<br>
+                • 真实市场模拟（滑点/手续费）<br>
+                • Walk-Forward时序验证<br>
+                • Monte Carlo风险模拟
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        st.markdown("""
+        <div class="data-card">
+            <h3>🔗 ON-CHAIN ANALYTICS</h3>
+            <p style="color: #8b949e; line-height: 1.8;">
+                • Glassnode链上数据集成<br>
+                • 巨鲸地址追踪<br>
+                • 交易所资金流向<br>
+                • 活跃地址分析
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+    
+    with col2:
+        st.markdown("""
+        <div class="data-card">
+            <h3>🤖 AI-POWERED STRATEGIES</h3>
+            <p style="color: #8b949e; line-height: 1.8;">
+                • LightGBM梯度提升模型<br>
+                • XGBoost极限梯度提升<br>
+                • 特征重要性分析<br>
+                • 自动化特征工程
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        st.markdown("""
+        <div class="data-card">
+            <h3>⚡ SMART EXECUTION ENGINE</h3>
+            <p style="color: #8b949e; line-height: 1.8;">
+                • TWAP/VWAP智能路由<br>
+                • Iceberg冰山订单<br>
+                • 订单管理系统（OMS）<br>
+                • 实时执行监控
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        st.markdown("""
+        <div class="data-card">
+            <h3>📡 REAL-TIME MONITORING</h3>
+            <p style="color: #8b949e; line-height: 1.8;">
+                • Prometheus指标收集<br>
+                • 异常检测系统<br>
+                • Telegram实时警报<br>
+                • 性能仪表盘
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+    
+    st.markdown("<br>", unsafe_allow_html=True)
+    
+    # 技术栈
+    st.markdown("## 🛠️ TECHNOLOGY STACK")
+    
+    col1, col2, col3, col4 = st.columns(4)
+    
+    with col1:
+        st.markdown("""
+        <div class="data-card" style="text-align: center;">
+            <h4 style="color: #00ffff;">数据处理</h4>
+            <p style="color: #8b949e;">
+                Pandas<br>NumPy<br>CCXT
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+    
+    with col2:
+        st.markdown("""
+        <div class="data-card" style="text-align: center;">
+            <h4 style="color: #00ffff;">机器学习</h4>
+            <p style="color: #8b949e;">
+                LightGBM<br>XGBoost<br>scikit-learn
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+    
+    with col3:
+        st.markdown("""
+        <div class="data-card" style="text-align: center;">
+            <h4 style="color: #00ffff;">回测引擎</h4>
+            <p style="color: #8b949e;">
+                VectorBT<br>TA-Lib<br>Plotly
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+    
+    with col4:
+        st.markdown("""
+        <div class="data-card" style="text-align: center;">
+            <h4 style="color: #00ffff;">监控告警</h4>
+            <p style="color: #8b949e;">
+                Prometheus<br>Telegram<br>WebSocket
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+    
+    st.markdown("<br>", unsafe_allow_html=True)
+    
+    # 快速开始指南
+    st.markdown("## 🚀 QUICK START GUIDE")
+    
     st.markdown("""
-    1. **Data Fetching**: Fetch historical data from your preferred exchange
-    2. **Backtesting**: Run backtests with different strategies and parameters
-    3. **Strategy Analysis**: Analyze strategy performance with detailed metrics
-    4. **Paper Trading**: Test strategies in paper trading mode
-    5. **Risk Management**: Configure risk parameters and position sizing
-    """)
+    <div class="data-card">
+        <div style="display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: start;">
+            <div style="text-align: center; padding: 15px; background: linear-gradient(135deg, rgba(0, 255, 255, 0.1), rgba(0, 255, 136, 0.1)); border-radius: 10px; font-size: 2rem; font-weight: 700; color: #00ffff;">1</div>
+            <div>
+                <h4 style="color: #00ffff; margin-top: 0;">📥 数据获取</h4>
+                <p style="color: #8b949e; margin-bottom: 0;">选择交易所和交易对，获取历史K线数据进行分析</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="data-card">
+        <div style="display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: start;">
+            <div style="text-align: center; padding: 15px; background: linear-gradient(135deg, rgba(0, 255, 255, 0.1), rgba(0, 255, 136, 0.1)); border-radius: 10px; font-size: 2rem; font-weight: 700; color: #00ffff;">2</div>
+            <div>
+                <h4 style="color: #00ffff; margin-top: 0;">🧪 策略回测</h4>
+                <p style="color: #8b949e; margin-bottom: 0;">选择交易策略，设置参数，运行历史回测验证策略效果</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="data-card">
+        <div style="display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: start;">
+            <div style="text-align: center; padding: 15px; background: linear-gradient(135deg, rgba(0, 255, 255, 0.1), rgba(0, 255, 136, 0.1)); border-radius: 10px; font-size: 2rem; font-weight: 700; color: #00ffff;">3</div>
+            <div>
+                <h4 style="color: #00ffff; margin-top: 0;">📊 性能分析</h4>
+                <p style="color: #8b949e; margin-bottom: 0;">查看详细的回测指标、资金曲线、风险分析和交易明细</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="data-card">
+        <div style="display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: start;">
+            <div style="text-align: center; padding: 15px; background: linear-gradient(135deg, rgba(0, 255, 255, 0.1), rgba(0, 255, 136, 0.1)); border-radius: 10px; font-size: 2rem; font-weight: 700; color: #00ffff;">4</div>
+            <div>
+                <h4 style="color: #00ffff; margin-top: 0;">💼 模拟交易</h4>
+                <p style="color: #8b949e; margin-bottom: 0;">使用纸币交易模式，实时模拟交易而不使用真实资金</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="data-card">
+        <div style="display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: start;">
+            <div style="text-align: center; padding: 15px; background: linear-gradient(135deg, rgba(0, 255, 255, 0.1), rgba(0, 255, 136, 0.1)); border-radius: 10px; font-size: 2rem; font-weight: 700; color: #00ffff;">5</div>
+            <div>
+                <h4 style="color: #00ffff; margin-top: 0;">⚡ 实盘交易</h4>
+                <p style="color: #8b949e; margin-bottom: 0;">配置风险参数后，启动实盘交易引擎进行自动化交易</p>
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+    
+    st.markdown("<br>", unsafe_allow_html=True)
+    
+    # 底部警告
+    st.markdown("""
+    <div class="data-card" style="border-left: 4px solid #ffaa00;">
+        <h4 style="color: #ffaa00; margin-top: 0;">⚠️ 风险提示</h4>
+        <p style="color: #8b949e; margin-bottom: 0;">
+            加密货币交易存在高风险。请务必先使用纸币交易模式进行充分测试，
+            并设置合理的风险管理参数。过去的回测表现不代表未来的实际收益。
+            请根据自身风险承受能力谨慎投资。
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
 
 def show_data_fetching():
     st.title("📥 Data Fetching")

@@ -1,0 +1,389 @@
+/* 🚀 AI Crypto Trading System - Cyberpunk Theme */
+
+/* 全局背景渐变 */
+[data-testid="stAppViewContainer"] {
+    background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0f1419 100%);
+    background-attachment: fixed;
+}
+
+/* 侧边栏科技感设计 */
+[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #0d1117 0%, #161b22 100%);
+    border-right: 2px solid #00ffff;
+    box-shadow: 5px 0 20px rgba(0, 255, 255, 0.3);
+}
+
+/* 标题发光效果 */
+h1 {
+    background: linear-gradient(90deg, #00ffff, #00ff88, #00ffff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 800 !important;
+    font-size: 3rem !important;
+    text-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+    animation: glow 2s ease-in-out infinite alternate;
+    letter-spacing: 2px;
+}
+
+@keyframes glow {
+    from {
+        filter: drop-shadow(0 0 10px rgba(0, 255, 255, 0.5));
+    }
+    to {
+        filter: drop-shadow(0 0 25px rgba(0, 255, 255, 0.8));
+    }
+}
+
+/* 副标题样式 */
+h2 {
+    color: #00ffff !important;
+    font-weight: 700 !important;
+    border-left: 4px solid #00ff88;
+    padding-left: 15px;
+    margin-top: 30px !important;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+}
+
+h3 {
+    color: #00ff88 !important;
+    font-weight: 600 !important;
+    margin-top: 20px !important;
+}
+
+/* 卡片玻璃态效果 */
+.element-container {
+    backdrop-filter: blur(10px);
+}
+
+[data-testid="stMetricValue"] {
+    font-size: 2rem !important;
+    font-weight: 700 !important;
+    background: linear-gradient(90deg, #00ffff, #ffffff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+[data-testid="stMetricLabel"] {
+    color: #8b949e !important;
+    font-size: 0.9rem !important;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* 按钮科技感设计 */
+.stButton > button {
+    background: linear-gradient(135deg, #00ffff 0%, #00cc99 100%) !important;
+    color: #0d1117 !important;
+    border: none !important;
+    border-radius: 8px !important;
+    padding: 12px 30px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 15px rgba(0, 255, 255, 0.4);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.stButton > button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 25px rgba(0, 255, 255, 0.6);
+    background: linear-gradient(135deg, #00cc99 0%, #00ffff 100%) !important;
+}
+
+.stButton > button:active {
+    transform: translateY(0);
+}
+
+/* Primary按钮 */
+.stButton > button[kind="primary"] {
+    background: linear-gradient(135deg, #ff00ff 0%, #00ffff 100%) !important;
+    box-shadow: 0 4px 20px rgba(255, 0, 255, 0.5);
+}
+
+.stButton > button[kind="primary"]:hover {
+    box-shadow: 0 6px 30px rgba(255, 0, 255, 0.7);
+}
+
+/* 输入框样式 */
+.stTextInput > div > div > input,
+.stNumberInput > div > div > input,
+.stSelectbox > div > div {
+    background-color: rgba(22, 27, 34, 0.8) !important;
+    border: 2px solid #30363d !important;
+    border-radius: 8px !important;
+    color: #c9d1d9 !important;
+    padding: 10px !important;
+    transition: all 0.3s ease;
+}
+
+.stTextInput > div > div > input:focus,
+.stNumberInput > div > div > input:focus {
+    border-color: #00ffff !important;
+    box-shadow: 0 0 15px rgba(0, 255, 255, 0.3) !important;
+}
+
+/* Tabs科技感 */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 10px;
+    background-color: rgba(13, 17, 23, 0.8);
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #30363d;
+}
+
+.stTabs [data-baseweb="tab"] {
+    background-color: transparent;
+    border: 2px solid #30363d;
+    border-radius: 8px;
+    color: #8b949e;
+    padding: 10px 20px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.stTabs [aria-selected="true"] {
+    background: linear-gradient(135deg, rgba(0, 255, 255, 0.2), rgba(0, 255, 136, 0.2));
+    border-color: #00ffff !important;
+    color: #00ffff !important;
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+}
+
+/* 数据框样式 */
+[data-testid="stDataFrame"] {
+    border: 2px solid #30363d;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+/* 进度条 */
+.stProgress > div > div > div > div {
+    background: linear-gradient(90deg, #00ffff, #00ff88, #ff00ff);
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+}
+
+/* 警告框 */
+.stAlert {
+    background-color: rgba(22, 27, 34, 0.9) !important;
+    border-left: 4px solid #00ffff !important;
+    border-radius: 8px !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+/* 成功消息 */
+.stSuccess {
+    background: linear-gradient(135deg, rgba(0, 255, 136, 0.1), rgba(0, 255, 136, 0.05)) !important;
+    border-left: 4px solid #00ff88 !important;
+}
+
+/* 错误消息 */
+.stError {
+    background: linear-gradient(135deg, rgba(255, 0, 136, 0.1), rgba(255, 0, 136, 0.05)) !important;
+    border-left: 4px solid #ff0088 !important;
+}
+
+/* Info消息 */
+.stInfo {
+    background: linear-gradient(135deg, rgba(0, 136, 255, 0.1), rgba(0, 136, 255, 0.05)) !important;
+    border-left: 4px solid #0088ff !important;
+}
+
+/* Spinner加载动画 */
+.stSpinner > div {
+    border-top-color: #00ffff !important;
+    border-right-color: #00ff88 !important;
+    border-bottom-color: #ff00ff !important;
+    border-left-color: transparent !important;
+}
+
+/* 滑块样式 */
+.stSlider > div > div > div > div {
+    background-color: #00ffff !important;
+}
+
+.stSlider > div > div > div {
+    background-color: #30363d !important;
+}
+
+/* 复选框 */
+.stCheckbox > label > div {
+    background-color: rgba(22, 27, 34, 0.8);
+    border: 2px solid #30363d;
+    border-radius: 4px;
+}
+
+.stCheckbox > label > div[data-checked="true"] {
+    background-color: #00ffff !important;
+    border-color: #00ffff !important;
+}
+
+/* 下载按钮 */
+.stDownloadButton > button {
+    background: linear-gradient(135deg, #8000ff 0%, #ff00ff 100%) !important;
+    box-shadow: 0 4px 20px rgba(128, 0, 255, 0.5);
+}
+
+.stDownloadButton > button:hover {
+    box-shadow: 0 6px 30px rgba(128, 0, 255, 0.7);
+}
+
+/* Expander展开框 */
+.streamlit-expanderHeader {
+    background-color: rgba(22, 27, 34, 0.8) !important;
+    border: 2px solid #30363d !important;
+    border-radius: 8px !important;
+    color: #00ffff !important;
+    font-weight: 600 !important;
+}
+
+.streamlit-expanderHeader:hover {
+    border-color: #00ffff !important;
+    box-shadow: 0 0 15px rgba(0, 255, 255, 0.2);
+}
+
+/* 图表容器 */
+.js-plotly-plot {
+    border-radius: 10px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+/* 列分隔线效果 */
+[data-testid="column"] {
+    padding: 10px;
+}
+
+/* 自定义滚动条 */
+::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0d1117;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #00ffff, #00ff88);
+    border-radius: 10px;
+    border: 2px solid #0d1117;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #00ff88, #00ffff);
+}
+
+/* 代码块 */
+code {
+    background-color: rgba(22, 27, 34, 0.8) !important;
+    border: 1px solid #30363d !important;
+    color: #00ffff !important;
+    padding: 2px 6px !important;
+    border-radius: 4px !important;
+}
+
+/* 链接 */
+a {
+    color: #00ffff !important;
+    text-decoration: none !important;
+    transition: all 0.3s ease;
+}
+
+a:hover {
+    color: #00ff88 !important;
+    text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+}
+
+/* 表格样式 */
+table {
+    background-color: rgba(22, 27, 34, 0.8) !important;
+    border: 2px solid #30363d !important;
+    border-radius: 10px !important;
+}
+
+thead tr {
+    background: linear-gradient(135deg, rgba(0, 255, 255, 0.2), rgba(0, 255, 136, 0.2)) !important;
+    color: #00ffff !important;
+}
+
+tbody tr:hover {
+    background-color: rgba(0, 255, 255, 0.1) !important;
+}
+
+/* 分隔线 */
+hr {
+    border: none;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #00ffff, transparent);
+    margin: 30px 0;
+}
+
+/* 图标容器 */
+.icon-container {
+    display: inline-block;
+    padding: 10px;
+    background: linear-gradient(135deg, rgba(0, 255, 255, 0.1), rgba(0, 255, 136, 0.1));
+    border-radius: 50%;
+    margin-right: 10px;
+}
+
+/* 脉冲动画 */
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+
+.pulse {
+    animation: pulse 2s ease-in-out infinite;
+}
+
+/* 数据卡片 */
+.data-card {
+    background: linear-gradient(135deg, rgba(22, 27, 34, 0.9), rgba(13, 17, 23, 0.9));
+    border: 2px solid #30363d;
+    border-radius: 15px;
+    padding: 20px;
+    margin: 15px 0;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    transition: all 0.3s ease;
+}
+
+.data-card:hover {
+    border-color: #00ffff;
+    box-shadow: 0 8px 32px rgba(0, 255, 255, 0.3);
+    transform: translateY(-5px);
+}
+
+/* 状态指示器 */
+.status-indicator {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 8px;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+.status-online {
+    background-color: #00ff88;
+    box-shadow: 0 0 10px #00ff88;
+}
+
+.status-offline {
+    background-color: #ff0088;
+    box-shadow: 0 0 10px #ff0088;
+}
+
+.status-warning {
+    background-color: #ffaa00;
+    box-shadow: 0 0 10px #ffaa00;
+}
