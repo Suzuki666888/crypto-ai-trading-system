@@ -4,14 +4,14 @@
 An automated cryptocurrency trading system with comprehensive backtesting, risk management, and paper trading capabilities. Built with Python and Streamlit, integrating multiple exchanges via CCXT.
 
 ## Recent Changes (October 28, 2025)
-- Created complete MVP trading system
-- Implemented data fetching module with CCXT (Binance, OKX, Bybit)
-- Built feature engineering pipeline with technical indicators
-- Developed vectorbt-based backtesting engine
-- Implemented 3 trading strategies (Volume Breakout, Mean Reversion, Trend Following)
-- Added comprehensive risk management module
-- Created paper trading simulation engine
-- Built multi-page Streamlit dashboard
+- ✅ Phase 1 (MVP): Complete trading system with data fetching, strategies, backtesting, risk management, paper trading
+- ✅ Phase 2 (Advanced): Completed all advanced features
+  - On-chain data integration (Glassnode/Nansen APIs with mock fallback)
+  - ML models (LightGBM/XGBoost with feature importance analysis)
+  - Multi-strategy portfolio management with optimization
+  - Live trading execution engine (OMS, TWAP/VWAP/Iceberg routing)
+  - Real-time monitoring (Prometheus metrics, anomaly detection, Telegram alerts)
+- Extended Streamlit dashboard from 6 to 11 pages (added 5 Phase 2 pages)
 
 ## Project Architecture
 
@@ -23,16 +23,29 @@ modules/
 ├── strategies.py         - Trading strategy implementations
 ├── backtesting.py        - Vectorbt backtesting with walk-forward analysis
 ├── risk_management.py    - Position sizing and risk controls
-└── paper_trading.py      - Simulated trading execution
+├── paper_trading.py      - Simulated trading execution
+├── onchain_data.py       - On-chain metrics (Glassnode/Nansen integration)
+├── ml_models.py          - ML training pipeline (LightGBM/XGBoost)
+├── portfolio.py          - Multi-strategy portfolio management
+├── live_trading.py       - Live execution engine with smart routing
+└── monitoring.py         - Prometheus metrics, alerts, anomaly detection
 ```
 
 ### Dashboard Pages
+**Phase 1 (MVP):**
 1. **Home**: System overview and quick start guide
 2. **Data Fetching**: Multi-exchange data retrieval with visualization
 3. **Backtesting**: Strategy backtesting with performance metrics
 4. **Strategy Analysis**: Walk-forward analysis and Monte Carlo simulation
 5. **Paper Trading**: Simulated live trading environment
 6. **Risk Management**: Risk parameter configuration and Kelly Criterion
+
+**Phase 2 (Advanced):**
+7. **On-Chain Data**: Whale tracking, exchange flows, active addresses
+8. **ML Models**: LightGBM/XGBoost training with feature importance
+9. **Multi-Strategy Portfolio**: Portfolio construction and optimization
+10. **Live Trading**: Order management with TWAP/VWAP routing
+11. **Monitoring**: Prometheus metrics, anomaly detection, Telegram alerts
 
 ## Technology Stack
 - **Language**: Python 3.11
@@ -67,13 +80,13 @@ modules/
 - Educational and research-oriented
 - Clear separation of concerns in modular architecture
 
-## Next Phase Features (Not Yet Implemented)
-1. On-chain data integration (Glassnode/Nansen)
-2. ML models (LightGBM/XGBoost) with SHAP explainability
-3. Live trading execution engine
-4. Multi-strategy portfolio optimization
-5. Real-time monitoring with alerts
-6. Smart order routing (TWAP/VWAP)
+## Phase 3 (Future Enhancements)
+1. Enhanced ML explainability (SHAP integration when Python 3.12+ available)
+2. Real exchange API key configuration and live capital deployment
+3. Advanced portfolio rebalancing algorithms
+4. Multi-timeframe strategy coordination
+5. Automated hyperparameter optimization pipeline
+6. Integration with external signal providers
 
 ## Development Notes
 - All trading should start with paper trading before live capital

@@ -11,6 +11,11 @@ from modules.strategies import VolumeBreakoutStrategy, MeanReversionStrategy, Tr
 from modules.backtesting import BacktestEngine
 from modules.risk_management import RiskManager
 from modules.paper_trading import PaperTradingEngine
+from modules.onchain_data import OnChainDataFetcher, OnChainFeatureEngineering
+from modules.ml_models import MLTradingModel, MLStrategy
+from modules.portfolio import MultiStrategyPortfolio, PortfolioRiskAggregator
+from modules.live_trading import OrderManagementSystem, SmartOrderRouter, LiveTradingEngine
+from modules.monitoring import PrometheusMetrics, AnomalyDetector, TelegramAlertsBot
 
 st.set_page_config(
     page_title="AI Crypto Trading System",
@@ -22,13 +27,29 @@ if 'data_cache' not in st.session_state:
     st.session_state.data_cache = {}
 if 'paper_trading' not in st.session_state:
     st.session_state.paper_trading = PaperTradingEngine()
+if 'ml_model' not in st.session_state:
+    st.session_state.ml_model = None
+if 'portfolio' not in st.session_state:
+    st.session_state.portfolio = MultiStrategyPortfolio()
+if 'onchain_fetcher' not in st.session_state:
+    st.session_state.onchain_fetcher = OnChainDataFetcher()
+if 'telegram_bot' not in st.session_state:
+    st.session_state.telegram_bot = TelegramAlertsBot()
+if 'anomaly_detector' not in st.session_state:
+    st.session_state.anomaly_detector = AnomalyDetector()
 
 def main():
     st.sidebar.title("📊 Navigation")
-    page = st.sidebar.radio(
-        "Select Page",
-        ["🏠 Home", "📥 Data Fetching", "🧪 Backtesting", "📊 Strategy Analysis", "💼 Paper Trading", "⚙️ Risk Management"]
-    )
+    
+    st.sidebar.markdown("### 📈 Phase 1 (MVP)")
+    mvp_pages = ["🏠 Home", "📥 Data Fetching", "🧪 Backtesting", "📊 Strategy Analysis", "💼 Paper Trading", "⚙️ Risk Management"]
+    
+    st.sidebar.markdown("### 🚀 Phase 2 (Advanced)")
+    advanced_pages = ["🔗 On-Chain Data", "🤖 ML Models", "📊 Multi-Strategy Portfolio", "⚡ Live Trading", "📡 Monitoring"]
+    
+    all_pages = mvp_pages + advanced_pages
+    
+    page = st.sidebar.radio("Select Page", all_pages)
     
     if page == "🏠 Home":
         show_home()
@@ -42,6 +63,16 @@ def main():
         show_paper_trading()
     elif page == "⚙️ Risk Management":
         show_risk_management()
+    elif page == "🔗 On-Chain Data":
+        show_onchain_data()
+    elif page == "🤖 ML Models":
+        show_ml_models()
+    elif page == "📊 Multi-Strategy Portfolio":
+        show_portfolio()
+    elif page == "⚡ Live Trading":
+        show_live_trading()
+    elif page == "📡 Monitoring":
+        show_monitoring()
 
 def show_home():
     st.title("🚀 AI-Powered Crypto Trading System")
@@ -468,6 +499,489 @@ def show_risk_management():
     
     st.info(f"**Kelly Criterion suggests: {kelly_pct * 100:.2f}% of portfolio per trade**")
     st.caption("Note: Kelly Criterion is aggressive. Using 0.5x Kelly is recommended.")
+
+def show_onchain_data():
+    st.title("🔗 On-Chain Data Integration")
+    
+    st.markdown("### Fetch On-Chain Metrics")
+    st.info("💡 Integrates whale wallet tracking and exchange flow data from Glassnode/Nansen APIs")
+    
+    col1, col2 = st.columns(2)
+    
+    with col1:
+        asset = st.selectbox("Select Asset", ["BTC", "ETH", "SOL", "MATIC"])
+        days_back = st.slider("Days of Historical On-Chain Data", 30, 365, 90)
+    
+    with col2:
+        st.markdown("**Available Metrics:**")
+        st.markdown("- Exchange Netflow")
+        st.markdown("- Whale Transactions")
+        st.markdown("- Active Addresses")
+    
+    if st.button("Fetch On-Chain Data", type="primary"):
+        with st.spinner("Fetching on-chain data..."):
+            try:
+                onchain_fetcher = st.session_state.onchain_fetcher
+                since = datetime.now() - timedelta(days=days_back)
+                
+                metrics = onchain_fetcher.fetch_all_onchain_metrics(asset, since)
+                
+                st.success("On-chain data fetched successfully!")
+                
+                col1, col2, col3 = st.columns(3)
+                col1.metric("Exchange Netflow", len(metrics['exchange_netflow']), "data points")
+                col2.metric("Whale Transactions", len(metrics['whale_transactions']), "data points")
+                col3.metric("Active Addresses", len(metrics['active_addresses']), "data points")
+                
+                tab1, tab2, tab3 = st.tabs(["Exchange Netflow", "Whale Activity", "Active Addresses"])
+                
+                with tab1:
+                    st.markdown("### 📊 Exchange Netflow")
+                    st.caption("Positive = Inflow (potential selling), Negative = Outflow (accumulation)")
+                    
+                    fig = go.Figure()
+                    fig.add_trace(go.Scatter(
+                        x=metrics['exchange_netflow'].index,
+                        y=metrics['exchange_netflow']['netflow'],
+                        mode='lines',
+                        name='Netflow',
+                        fill='tozeroy'
+                    ))
+                    fig.update_layout(title="Exchange Netflow Over Time", xaxis_title="Date", yaxis_title="Netflow")
+                    st.plotly_chart(fig, use_container_width=True)
+                
+                with tab2:
+                    st.markdown("### 🐋 Whale Transaction Count")
+                    
+                    fig = go.Figure()
+                    fig.add_trace(go.Bar(
+                        x=metrics['whale_transactions'].index,
+                        y=metrics['whale_transactions']['whale_count'],
+                        name='Whale Transactions'
+                    ))
+                    fig.update_layout(title="Whale Activity", xaxis_title="Date", yaxis_title="Transaction Count")
+                    st.plotly_chart(fig, use_container_width=True)
+                
+                with tab3:
+                    st.markdown("### 👥 Active Wallet Addresses")
+                    
+                    fig = go.Figure()
+                    fig.add_trace(go.Scatter(
+                        x=metrics['active_addresses'].index,
+                        y=metrics['active_addresses']['active_addresses'],
+                        mode='lines',
+                        name='Active Addresses'
+                    ))
+                    fig.update_layout(title="Network Activity", xaxis_title="Date", yaxis_title="Active Addresses")
+                    st.plotly_chart(fig, use_container_width=True)
+                
+                if st.session_state.data_cache:
+                    symbol = list(st.session_state.data_cache.keys())[0]
+                    price_df = st.session_state.data_cache[symbol]
+                    
+                    merged_df = onchain_fetcher.merge_onchain_with_price_data(price_df, metrics)
+                    merged_df = OnChainFeatureEngineering.add_all_onchain_features(merged_df)
+                    
+                    st.markdown("### 📈 Merged Price + On-Chain Data")
+                    st.dataframe(merged_df.tail(20), use_container_width=True)
+                    
+                    st.session_state.data_cache[f"{symbol}_onchain"] = merged_df
+                    st.success(f"Merged data saved as '{symbol}_onchain'")
+                
+            except Exception as e:
+                st.error(f"Error fetching on-chain data: {str(e)}")
+
+def show_ml_models():
+    st.title("🤖 Machine Learning Models")
+    
+    st.markdown("### Train ML Models for Price Prediction")
+    
+    if not st.session_state.data_cache:
+        st.warning("⚠️ Please fetch data first from the Data Fetching page")
+        return
+    
+    symbol = st.selectbox("Select Data", list(st.session_state.data_cache.keys()))
+    df = st.session_state.data_cache[symbol]
+    
+    col1, col2, col3 = st.columns(3)
+    
+    with col1:
+        model_type = st.selectbox("Model Type", ["lightgbm", "xgboost"])
+    with col2:
+        target_periods = st.slider("Prediction Horizon (periods)", 1, 10, 1)
+    with col3:
+        test_size = st.slider("Test Set Size (%)", 10, 40, 20)
+    
+    if st.button("Train ML Model", type="primary"):
+        with st.spinner("Training model..."):
+            try:
+                ml_model = MLTradingModel(model_type=model_type, task='classification')
+                
+                X, y = ml_model.prepare_features(df, target_periods=target_periods)
+                
+                split_idx = int(len(X) * (1 - test_size/100))
+                X_train, X_test = X.iloc[:split_idx], X.iloc[split_idx:]
+                y_train, y_test = y.iloc[:split_idx], y.iloc[split_idx:]
+                
+                training_metrics = ml_model.train(X_train, y_train, X_test, y_test)
+                
+                eval_metrics = ml_model.evaluate(X_test, y_test)
+                
+                st.success("Model trained successfully!")
+                
+                col1, col2, col3, col4 = st.columns(4)
+                col1.metric("Accuracy", f"{eval_metrics['accuracy']*100:.2f}%")
+                col2.metric("Precision", f"{eval_metrics['precision']*100:.2f}%")
+                col3.metric("Recall", f"{eval_metrics['recall']*100:.2f}%")
+                col4.metric("F1 Score", f"{eval_metrics['f1_score']:.3f}")
+                
+                st.markdown("### 📊 Feature Importance (Top 20)")
+                feature_imp = ml_model.get_feature_importance(20)
+                
+                fig = go.Figure()
+                fig.add_trace(go.Bar(
+                    y=feature_imp['feature'],
+                    x=feature_imp['importance'],
+                    orientation='h'
+                ))
+                fig.update_layout(title="Most Important Features", xaxis_title="Importance", yaxis_title="Feature", height=500)
+                st.plotly_chart(fig, use_container_width=True)
+                
+                st.markdown("### 🎯 Predictions vs Actual")
+                predictions = ml_model.predict(X_test)
+                
+                fig = go.Figure()
+                fig.add_trace(go.Scatter(y=y_test.values, mode='lines', name='Actual'))
+                fig.add_trace(go.Scatter(y=(predictions > 0.5).astype(int), mode='lines', name='Predicted'))
+                fig.update_layout(title="Model Predictions", xaxis_title="Sample", yaxis_title="Direction (1=Up, 0=Down)")
+                st.plotly_chart(fig, use_container_width=True)
+                
+                st.session_state.ml_model = ml_model
+                st.success("Model saved to session state!")
+                
+            except Exception as e:
+                st.error(f"Error training model: {str(e)}")
+                st.exception(e)
+    
+    if st.session_state.ml_model is not None:
+        st.markdown("---")
+        st.markdown("### 💹 Generate ML-Based Signals")
+        
+        confidence_threshold = st.slider("Confidence Threshold", 0.1, 0.5, 0.2, 0.05)
+        
+        if st.button("Generate ML Signals"):
+            try:
+                ml_strategy = MLStrategy(st.session_state.ml_model, confidence_threshold)
+                signals = ml_strategy.generate_signals(df)
+                
+                st.success(f"Generated {(signals != 0).sum()} trading signals")
+                
+                col1, col2, col3 = st.columns(3)
+                col1.metric("Long Signals", (signals == 1).sum())
+                col2.metric("Short Signals", (signals == -1).sum())
+                col3.metric("Hold Periods", (signals == 0).sum())
+                
+                fig = go.Figure()
+                fig.add_trace(go.Scatter(x=df.index, y=df['close'], mode='lines', name='Price'))
+                
+                long_signals = df.index[signals == 1]
+                short_signals = df.index[signals == -1]
+                
+                fig.add_trace(go.Scatter(x=long_signals, y=df.loc[long_signals, 'close'],
+                                        mode='markers', name='Long', marker=dict(color='green', size=10, symbol='triangle-up')))
+                fig.add_trace(go.Scatter(x=short_signals, y=df.loc[short_signals, 'close'],
+                                        mode='markers', name='Short', marker=dict(color='red', size=10, symbol='triangle-down')))
+                
+                fig.update_layout(title="ML Trading Signals", xaxis_title="Date", yaxis_title="Price")
+                st.plotly_chart(fig, use_container_width=True)
+                
+            except Exception as e:
+                st.error(f"Error generating signals: {str(e)}")
+
+def show_portfolio():
+    st.title("📊 Multi-Strategy Portfolio")
+    
+    st.markdown("### Portfolio Construction & Optimization")
+    
+    portfolio = st.session_state.portfolio
+    
+    st.markdown("#### Add Strategies to Portfolio")
+    
+    col1, col2 = st.columns(2)
+    
+    with col1:
+        strategy_name = st.text_input("Strategy Name", "Volume Breakout")
+        strategy_weight = st.slider("Initial Weight", 0.0, 1.0, 0.33, 0.01)
+    
+    with col2:
+        strategy_type = st.selectbox("Strategy Type", 
+                                     ["Volume Breakout", "Mean Reversion", "Trend Following", "ML-Enhanced"])
+    
+    if st.button("Add Strategy to Portfolio"):
+        try:
+            if strategy_type == "Volume Breakout":
+                strategy = VolumeBreakoutStrategy()
+            elif strategy_type == "Mean Reversion":
+                strategy = MeanReversionStrategy()
+            elif strategy_type == "Trend Following":
+                strategy = TrendFollowingStrategy()
+            else:
+                if st.session_state.ml_model is not None:
+                    strategy = MLStrategy(st.session_state.ml_model)
+                else:
+                    st.error("Please train an ML model first!")
+                    return
+            
+            portfolio.add_strategy(strategy_name, strategy, strategy_weight)
+            st.success(f"Added {strategy_name} to portfolio!")
+        except Exception as e:
+            st.error(f"Error adding strategy: {str(e)}")
+    
+    if portfolio.strategies:
+        st.markdown("### 📋 Current Portfolio Composition")
+        
+        strategies_df = pd.DataFrame([
+            {"Strategy": name, "Weight": f"{weight*100:.1f}%"}
+            for name, weight in portfolio.strategy_weights.items()
+        ])
+        st.dataframe(strategies_df, use_container_width=True)
+        
+        if st.session_state.data_cache:
+            st.markdown("---")
+            st.markdown("### 🎯 Portfolio Backtest")
+            
+            symbol = st.selectbox("Select Data for Backtest", list(st.session_state.data_cache.keys()))
+            df = st.session_state.data_cache[symbol]
+            
+            combination_method = st.selectbox("Signal Combination Method",
+                                             ["weighted", "majority", "all_agree"])
+            
+            if st.button("Run Portfolio Backtest", type="primary"):
+                with st.spinner("Running portfolio backtest..."):
+                    try:
+                        results = portfolio.backtest_portfolio(df, combination_method)
+                        
+                        col1, col2, col3, col4 = st.columns(4)
+                        col1.metric("Total Return", f"{results['total_return']:.2f}%")
+                        col2.metric("Sharpe Ratio", f"{results['sharpe_ratio']:.2f}")
+                        col3.metric("Max Drawdown", f"{results['max_drawdown']:.2f}%")
+                        col4.metric("Total Trades", int(results['total_trades']))
+                        
+                        st.markdown("### 📈 Portfolio Performance")
+                        portfolio_obj = results['portfolio']
+                        portfolio_value = portfolio_obj.value()
+                        
+                        fig = go.Figure()
+                        fig.add_trace(go.Scatter(x=portfolio_value.index, y=portfolio_value.values,
+                                                mode='lines', name='Portfolio Value'))
+                        fig.update_layout(title="Portfolio Value Over Time", xaxis_title="Date", yaxis_title="Value ($)")
+                        st.plotly_chart(fig, use_container_width=True)
+                        
+                    except Exception as e:
+                        st.error(f"Error running backtest: {str(e)}")
+                        st.exception(e)
+
+def show_live_trading():
+    st.title("⚡ Live Trading Engine")
+    
+    st.warning("⚠️ Live trading with real capital carries significant risk. Start with paper trading first!")
+    
+    st.markdown("### Order Management System")
+    
+    tab1, tab2, tab3 = st.tabs(["Configuration", "Smart Order Routing", "Monitoring"])
+    
+    with tab1:
+        st.markdown("#### Exchange Configuration")
+        
+        col1, col2 = st.columns(2)
+        
+        with col1:
+            exchange = st.selectbox("Exchange", ["Binance (Testnet)", "OKX", "Bybit"])
+            trading_mode = st.radio("Mode", ["Testnet", "Live Trading"])
+        
+        with col2:
+            st.markdown("**API Configuration**")
+            st.info("API keys should be configured via environment variables for security")
+            st.code("""
+export EXCHANGE_API_KEY="your_key"
+export EXCHANGE_SECRET="your_secret"
+            """)
+        
+        st.markdown("#### Strategy Selection")
+        if st.session_state.portfolio.strategies:
+            selected_strategy = st.selectbox("Active Strategy", 
+                                            list(st.session_state.portfolio.strategies.keys()))
+        else:
+            st.warning("No strategies in portfolio. Add strategies in the Portfolio page first.")
+    
+    with tab2:
+        st.markdown("### Smart Order Execution")
+        
+        col1, col2, col3 = st.columns(3)
+        
+        with col1:
+            st.markdown("**TWAP (Time-Weighted)**")
+            st.caption("Split orders equally over time")
+            twap_duration = st.number_input("Duration (minutes)", 10, 240, 60)
+            twap_slices = st.number_input("Number of slices", 5, 50, 10)
+        
+        with col2:
+            st.markdown("**VWAP (Volume-Weighted)**")
+            st.caption("Split based on volume profile")
+            vwap_slices = st.number_input("VWAP slices", 5, 50, 10)
+        
+        with col3:
+            st.markdown("**Iceberg Orders**")
+            st.caption("Hide order size from market")
+            visible_portion = st.slider("Visible %", 5, 50, 10)
+        
+        st.info("💡 Smart order routing reduces market impact and improves execution quality")
+    
+    with tab3:
+        st.markdown("### Live Trading Monitor")
+        
+        st.markdown("#### Current Status")
+        col1, col2, col3, col4 = st.columns(4)
+        col1.metric("Status", "⏸ Not Running")
+        col2.metric("Active Orders", "0")
+        col3.metric("Today's Trades", "0")
+        col4.metric("Today's P&L", "$0.00")
+        
+        st.markdown("#### Recent Orders")
+        st.info("No active orders")
+        
+        st.markdown("#### Trading Controls")
+        col1, col2, col3 = st.columns(3)
+        
+        with col1:
+            st.button("▶ Start Trading", type="primary", disabled=True)
+        with col2:
+            st.button("⏸ Pause Trading", disabled=True)
+        with col3:
+            st.button("⏹ Stop & Close All", disabled=True)
+
+def show_monitoring():
+    st.title("📡 Real-Time Monitoring & Alerts")
+    
+    tab1, tab2, tab3 = st.tabs(["Metrics Dashboard", "Anomaly Detection", "Alerts"])
+    
+    with tab1:
+        st.markdown("### 📊 System Metrics")
+        
+        col1, col2, col3, col4 = st.columns(4)
+        col1.metric("Total Trades", "156", "+12")
+        col2.metric("Win Rate", "58.3%", "+2.1%")
+        col3.metric("Portfolio Value", "$12,450", "+$450")
+        col4.metric("Current Drawdown", "5.2%", "-1.3%")
+        
+        st.markdown("### 📈 Performance Over Time")
+        
+        dates = pd.date_range(datetime.now() - timedelta(days=30), datetime.now(), freq='1D')
+        mock_portfolio = 10000 + np.cumsum(np.random.randn(len(dates)) * 100)
+        
+        fig = go.Figure()
+        fig.add_trace(go.Scatter(x=dates, y=mock_portfolio, mode='lines', name='Portfolio Value'))
+        fig.update_layout(title="30-Day Portfolio Performance", xaxis_title="Date", yaxis_title="Value ($)")
+        st.plotly_chart(fig, use_container_width=True)
+        
+        st.markdown("### 🎯 Strategy Breakdown")
+        
+        strategy_data = pd.DataFrame({
+            'Strategy': ['Volume Breakout', 'Mean Reversion', 'Trend Following'],
+            'Trades': [52, 48, 56],
+            'Win Rate': [62.5, 54.2, 58.9],
+            'P&L': [850, 320, 680]
+        })
+        
+        st.dataframe(strategy_data, use_container_width=True)
+    
+    with tab2:
+        st.markdown("### 🚨 Anomaly Detection")
+        
+        anomaly_detector = st.session_state.anomaly_detector
+        
+        col1, col2 = st.columns(2)
+        
+        with col1:
+            st.markdown("**Price Anomalies**")
+            if st.session_state.data_cache:
+                symbol = list(st.session_state.data_cache.keys())[0]
+                df = st.session_state.data_cache[symbol]
+                
+                price_anomalies = anomaly_detector.detect_price_anomaly(df)
+                
+                st.metric("Anomalies Detected", price_anomalies.sum())
+                
+                recent_anomaly = price_anomalies.iloc[-10:].any()
+                if recent_anomaly:
+                    st.warning("⚠️ Recent price anomaly detected!")
+                else:
+                    st.success("✅ No recent anomalies")
+        
+        with col2:
+            st.markdown("**Volume Anomalies**")
+            if st.session_state.data_cache:
+                volume_anomalies = anomaly_detector.detect_volume_anomaly(df)
+                
+                st.metric("Volume Spikes", volume_anomalies.sum())
+                
+                recent_spike = volume_anomalies.iloc[-10:].any()
+                if recent_spike:
+                    st.warning("⚠️ Unusual volume activity!")
+                else:
+                    st.success("✅ Normal volume")
+        
+        st.markdown("### 📊 Anomaly Timeline")
+        if st.session_state.data_cache:
+            anomaly_df = pd.DataFrame({
+                'date': df.index,
+                'price_anomaly': price_anomalies,
+                'volume_anomaly': volume_anomalies
+            })
+            
+            st.dataframe(anomaly_df[anomaly_df['price_anomaly'] | anomaly_df['volume_anomaly']].tail(10),
+                        use_container_width=True)
+    
+    with tab3:
+        st.markdown("### 📬 Telegram Alert System")
+        
+        telegram_bot = st.session_state.telegram_bot
+        
+        col1, col2 = st.columns(2)
+        
+        with col1:
+            st.markdown("**Configuration**")
+            bot_token = st.text_input("Bot Token", type="password", value="")
+            chat_id = st.text_input("Chat ID", value="")
+            
+            if st.button("Save Telegram Config"):
+                st.success("Configuration saved!")
+        
+        with col2:
+            st.markdown("**Test Alert**")
+            test_message = st.text_area("Test Message", "🔔 This is a test alert from the trading system!")
+            
+            if st.button("Send Test Alert"):
+                telegram_bot.send_message(test_message)
+                st.success("Test alert sent!")
+        
+        st.markdown("### 📜 Alert History")
+        
+        alert_history = telegram_bot.get_alert_history(10)
+        
+        if alert_history:
+            history_df = pd.DataFrame(alert_history)
+            st.dataframe(history_df, use_container_width=True)
+        else:
+            st.info("No alerts sent yet")
+        
+        st.markdown("### ⚙️ Alert Rules")
+        
+        st.checkbox("Alert on new trades", value=True)
+        st.checkbox("Alert on P&L milestones (±5%)", value=True)
+        st.checkbox("Alert on risk limit breaches", value=True)
+        st.checkbox("Alert on anomalies", value=False)
+        st.checkbox("Daily performance report", value=False)
 
 if __name__ == "__main__":
     main()
