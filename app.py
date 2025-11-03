@@ -1221,8 +1221,30 @@ def show_onchain_data():
     </p>
     """, unsafe_allow_html=True)
     
+    # Data Source Transparency
+    st.markdown("## 📊 Data Source Information")
+    
+    onchain_fetcher = st.session_state.onchain_fetcher
+    selected_asset_preview = st.selectbox("Preview data source for:", ["BTC", "ETH", "SOL", "MATIC"], key="preview_asset")
+    source_info = onchain_fetcher.get_data_source_info(selected_asset_preview)
+    
+    if source_info.get('data_quality') == 'HIGH - Real blockchain data':
+        st.success(f"✅ **{source_info['asset']}**: Using {source_info['source']} - True on-chain data")
+    else:
+        st.warning(f"⚠️ **{source_info['asset']}**: {source_info.get('warning', 'Using proxy metrics')}")
+        st.info(f"**Source**: {source_info['source']} | **Quality**: {source_info['data_quality']}")
+    
+    with st.expander("View detailed data source breakdown"):
+        st.json(source_info)
+        st.markdown("""
+        **Recommendation**: For production trading with multi-asset on-chain intelligence:
+        - Use **Glassnode API** (paid) - Configure in Home > API Settings
+        - **BTC**: Free real data from Blockchain.com ✅
+        - **Other assets**: Market-based proxies (CoinGecko) - Use with caution ⚠️
+        """)
+    
+    st.markdown("---")
     st.markdown("## 📡 Fetch On-Chain Metrics")
-    st.info("💡 集成Glassnode/Nansen API进行链上数据分析")
     
     col1, col2 = st.columns(2)
     

@@ -195,7 +195,7 @@ modules/
 **Current Status**: Task 16/45 completed
 
 ## Phase 4 (API Integration & Feature Enhancement - In Progress)
-**Current Status**: Task api-3/23 in progress
+**Current Status**: Task api-4/23 in progress
 
 ### Completed Tasks
 ✅ **Task api-1**: API密钥管理系统
@@ -210,6 +210,13 @@ modules/
 - 支持所有时间框架（1m到1M）
 - 遵循Yahoo Finance限制（1m最多7天，5m-30m最多60天等）
 - 双模式支持：yfinance（默认）+ CCXT（可选）
+
+✅ **Task api-3**: Telegram Bot API集成
+- 修复初始化顺序：APIConfigManager在TelegramAlertsBot之前初始化
+- 从环境变量读取TELEGRAM_BOT_TOKEN和TELEGRAM_CHAT_ID
+- Monitoring页面集成Telegram配置状态和测试功能
+- 支持fallback模式（未配置时输出到console）
+- 提供配置指南（BotFather、userinfobot）
 
 ### Data Infrastructure Roadmap (Tasks 16-45)
 ✅ **Task 16**: Data lake layer design (raw/clean/feature/snapshots)
