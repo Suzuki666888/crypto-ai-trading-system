@@ -46,6 +46,10 @@ def load_custom_css():
 
 load_custom_css()
 
+# Initialize APIConfigManager FIRST (other components may depend on it)
+if 'api_config' not in st.session_state:
+    st.session_state.api_config = APIConfigManager()
+
 if 'data_cache' not in st.session_state:
     st.session_state.data_cache = {}
 if 'paper_trading' not in st.session_state:
@@ -56,18 +60,25 @@ if 'portfolio' not in st.session_state:
     st.session_state.portfolio = MultiStrategyPortfolio()
 if 'onchain_fetcher' not in st.session_state:
     st.session_state.onchain_fetcher = OnChainDataFetcher()
-if 'telegram_bot' not in st.session_state:
-    st.session_state.telegram_bot = TelegramAlertsBot()
 if 'anomaly_detector' not in st.session_state:
     st.session_state.anomaly_detector = AnomalyDetector()
 if 'preset_manager' not in st.session_state:
     st.session_state.preset_manager = StrategyPresetManager()
     DefaultPresets.initialize_defaults(st.session_state.preset_manager)
-if 'api_config' not in st.session_state:
-    st.session_state.api_config = APIConfigManager()
 if 'data_fetcher' not in st.session_state:
     # Initialize DataFetcher with yfinance (no API keys needed)
     st.session_state.data_fetcher = DataFetcher(use_yfinance=True)
+
+# Initialize Telegram bot AFTER api_config (depends on api_config)
+if 'telegram_bot' not in st.session_state:
+    api_config = st.session_state.api_config
+    if api_config.telegram:
+        st.session_state.telegram_bot = TelegramAlertsBot(
+            bot_token=api_config.telegram.bot_token,
+            chat_id=api_config.telegram.chat_id
+        )
+    else:
+        st.session_state.telegram_bot = TelegramAlertsBot()
 
 def main():
     # 侧边栏设计
@@ -1680,24 +1691,47 @@ def show_monitoring():
         st.markdown("### 📬 Telegram Alert System")
         
         telegram_bot = st.session_state.telegram_bot
+        api_config = st.session_state.api_config
+        
+        # Display Telegram configuration status
+        st.markdown("#### 🔧 Configuration Status")
         
         col1, col2 = st.columns(2)
         
         with col1:
-            st.markdown("**Configuration**")
-            bot_token = st.text_input("Bot Token", type="password", value="")
-            chat_id = st.text_input("Chat ID", value="")
-            
-            if st.button("Save Telegram Config"):
-                st.success("Configuration saved!")
+            if api_config.telegram:
+                st.success("✅ Telegram Bot Configured")
+                st.info(f"**Chat ID**: {api_config.telegram.chat_id}")
+                st.info(f"**Bot Token**: {'*' * 20}")
+            else:
+                st.warning("❌ Telegram Not Configured")
+                st.markdown("""
+                **配置步骤：**
+                1. 与 @BotFather 对话创建bot，获取token
+                2. 与 @userinfobot 对话获取your chat ID
+                3. 在Home页面的API配置中添加密钥
+                4. 或在Replit Secrets中添加：
+                   - TELEGRAM_BOT_TOKEN
+                   - TELEGRAM_CHAT_ID
+                """)
+                
+                if st.button("🔄 重新加载配置"):
+                    st.rerun()
         
         with col2:
-            st.markdown("**Test Alert**")
-            test_message = st.text_area("Test Message", "🔔 This is a test alert from the trading system!")
+            st.markdown("#### 🧪 Test Alert")
+            test_message = st.text_area("Test Message", "🔔 This is a test alert from AI Trading System!\n\n✅ System is working correctly.")
             
-            if st.button("Send Test Alert"):
-                telegram_bot.send_message(test_message)
-                st.success("Test alert sent!")
+            if st.button("📤 Send Test Alert", type="primary"):
+                with st.spinner("Sending..."):
+                    success = telegram_bot.send_message(test_message)
+                    if success:
+                        if api_config.telegram:
+                            st.success("✅ Alert sent successfully to Telegram!")
+                        else:
+                            st.info("ℹ️ Alert logged (Telegram not configured)")
+                    else:
+                        st.error("❌ Failed to send alert")
         
         st.markdown("### 📜 Alert History")
         

@@ -195,7 +195,21 @@ modules/
 **Current Status**: Task 16/45 completed
 
 ## Phase 4 (API Integration & Feature Enhancement - In Progress)
-**Current Status**: Task api-1/23 in progress
+**Current Status**: Task api-3/23 in progress
+
+### Completed Tasks
+✅ **Task api-1**: API密钥管理系统
+- 创建APIConfigManager（支持Binance/OKX/Bybit/Telegram）
+- 从Replit Secrets安全加载配置
+- Home页面集成API配置界面
+- 提供连接测试和CCXT实例创建功能
+
+✅ **Task api-2**: 真实数据获取（yfinance）
+- 集成Yahoo Finance数据源（无需API密钥）
+- 支持20+主流加密货币（BTC-USD, ETH-USD等）
+- 支持所有时间框架（1m到1M）
+- 遵循Yahoo Finance限制（1m最多7天，5m-30m最多60天等）
+- 双模式支持：yfinance（默认）+ CCXT（可选）
 
 ### Data Infrastructure Roadmap (Tasks 16-45)
 ✅ **Task 16**: Data lake layer design (raw/clean/feature/snapshots)
