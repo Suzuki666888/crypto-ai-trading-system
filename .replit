@@ -2,7 +2,7 @@ modules = ["python-3.11"]
 
 [nix]
 channel = "stable-25_05"
-packages = ["glibcLocales", "ocl-icd", "opencl-headers", "gcc", "glibc"]
+packages = ["gcc", "glibc", "glibcLocales", "ocl-icd", "opencl-headers"]
 
 [deployment]
 deploymentTarget = "autoscale"
@@ -37,8 +37,16 @@ localPort = 5000
 externalPort = 5000
 
 [[ports]]
+localPort = 35521
+externalPort = 4200
+
+[[ports]]
 localPort = 35931
 externalPort = 3003
+
+[[ports]]
+localPort = 37651
+externalPort = 5173
 
 [[ports]]
 localPort = 37719

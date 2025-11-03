@@ -65,6 +65,9 @@ if 'preset_manager' not in st.session_state:
     DefaultPresets.initialize_defaults(st.session_state.preset_manager)
 if 'api_config' not in st.session_state:
     st.session_state.api_config = APIConfigManager()
+if 'data_fetcher' not in st.session_state:
+    # Initialize DataFetcher with yfinance (no API keys needed)
+    st.session_state.data_fetcher = DataFetcher(use_yfinance=True)
 
 def main():
     # 侧边栏设计
@@ -523,9 +526,9 @@ def show_data_fetching():
             days_back = st.slider("Days of Historical Data", 1, 365, 30)
         
         if st.button("Fetch Data", type="primary"):
-            with st.spinner(f"Fetching data from {exchange}..."):
+            with st.spinner(f"Fetching data from Yahoo Finance..."):
                 try:
-                    fetcher = DataFetcher()
+                    fetcher = st.session_state.data_fetcher
                     since = datetime.now() - timedelta(days=days_back)
                     df = fetcher.fetch_ohlcv(exchange, symbol, timeframe, since)
                     
@@ -590,7 +593,7 @@ def show_data_fetching():
                 progress_bar = st.progress(0)
                 status_text = st.empty()
                 
-                fetcher = DataFetcher()
+                fetcher = st.session_state.data_fetcher
                 since = datetime.now() - timedelta(days=batch_days)
                 
                 successful = 0
