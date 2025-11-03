@@ -1,0 +1,10 @@
+{
+  "name": "Conservative Volume Breakout",
+  "strategy_type": "Volume Breakout",
+  "parameters": {
+    "volume_threshold": 1.5,
+    "ma_period": 50
+  },
+  "created_at": "2025-11-03T02:18:20.655012",
+  "version": "1.0"
+}

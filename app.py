@@ -12,7 +12,17 @@ from modules.backtesting import BacktestEngine
 from modules.risk_management import RiskManager
 from modules.paper_trading import PaperTradingEngine
 from modules.onchain_data import OnChainDataFetcher, OnChainFeatureEngineering
-from modules.ml_models import MLTradingModel, MLStrategy
+
+# 尝试导入ML模块（可选，如果系统依赖不满足则跳过）
+try:
+    from modules.ml_models import MLTradingModel, MLStrategy
+    ML_MODELS_AVAILABLE = True
+except (OSError, ImportError) as e:
+    print(f"ML模块不可用: {e}")
+    MLTradingModel = None
+    MLStrategy = None
+    ML_MODELS_AVAILABLE = False
+
 from modules.portfolio import MultiStrategyPortfolio, PortfolioRiskAggregator
 from modules.live_trading import OrderManagementSystem, SmartOrderRouter, LiveTradingEngine
 from modules.monitoring import PrometheusMetrics, AnomalyDetector, TelegramAlertsBot
@@ -1181,6 +1191,11 @@ def show_ml_models():
     
     st.markdown("## 🎯 Train ML Models for Price Prediction")
     
+    if not ML_MODELS_AVAILABLE:
+        st.error("⚠️ ML模块不可用 - 系统缺少必要的依赖库（libgomp）")
+        st.info("ML功能暂时禁用，其他功能仍可正常使用")
+        return
+    
     if not st.session_state.data_cache:
         st.warning("⚠️ Please fetch data first from the Data Fetching page")
         return
@@ -1304,8 +1319,10 @@ def show_portfolio():
         strategy_weight = st.slider("Initial Weight", 0.0, 1.0, 0.33, 0.01)
     
     with col2:
-        strategy_type = st.selectbox("Strategy Type", 
-                                     ["Volume Breakout", "Mean Reversion", "Trend Following", "ML-Enhanced"])
+        available_strategies = ["Volume Breakout", "Mean Reversion", "Trend Following"]
+        if ML_MODELS_AVAILABLE:
+            available_strategies.append("ML-Enhanced")
+        strategy_type = st.selectbox("Strategy Type", available_strategies)
     
     if st.button("Add Strategy to Portfolio"):
         try:

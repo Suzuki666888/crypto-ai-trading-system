@@ -1,0 +1,10 @@
+{
+  "name": "Aggressive Mean Reversion",
+  "strategy_type": "Mean Reversion",
+  "parameters": {
+    "bb_period": 15,
+    "bb_std": 2.5
+  },
+  "created_at": "2025-11-03T02:18:20.657824",
+  "version": "1.0"
+}

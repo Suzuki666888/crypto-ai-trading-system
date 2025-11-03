@@ -1,0 +1,10 @@
+{
+  "name": "Aggressive Trend Following",
+  "strategy_type": "Trend Following",
+  "parameters": {
+    "fast_ma": 10,
+    "slow_ma": 30
+  },
+  "created_at": "2025-11-03T02:18:20.659871",
+  "version": "1.0"
+}
