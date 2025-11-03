@@ -27,6 +27,7 @@ from modules.portfolio import MultiStrategyPortfolio, PortfolioRiskAggregator
 from modules.live_trading import OrderManagementSystem, SmartOrderRouter, LiveTradingEngine
 from modules.monitoring import PrometheusMetrics, AnomalyDetector, TelegramAlertsBot
 from modules.strategy_presets import StrategyPresetManager, DefaultPresets
+from modules.api_config import APIConfigManager, ExchangeConfig, TelegramConfig
 
 st.set_page_config(
     page_title="AI Crypto Trading System",
@@ -62,6 +63,8 @@ if 'anomaly_detector' not in st.session_state:
 if 'preset_manager' not in st.session_state:
     st.session_state.preset_manager = StrategyPresetManager()
     DefaultPresets.initialize_defaults(st.session_state.preset_manager)
+if 'api_config' not in st.session_state:
+    st.session_state.api_config = APIConfigManager()
 
 def main():
     # 侧边栏设计
@@ -372,6 +375,117 @@ def show_home():
         </div>
     </div>
     """, unsafe_allow_html=True)
+    
+    st.markdown("<br>", unsafe_allow_html=True)
+    
+    # API配置界面
+    st.markdown("## 🔑 API CONFIGURATION")
+    
+    api_config = st.session_state.api_config
+    status = api_config.get_status_summary()
+    
+    # API状态概览
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        st.metric("已配置交易所", f"{status['exchanges']['configured']}")
+    with col2:
+        st.metric("已启用交易所", f"{status['exchanges']['enabled']}")
+    with col3:
+        st.metric("Telegram通知", "✅ 已配置" if status['telegram']['configured'] else "❌ 未配置")
+    
+    # API配置说明和设置按钮
+    with st.expander("🔧 配置 API 密钥（安全存储）", expanded=not api_config.has_any_exchange()):
+        st.markdown("""
+        ### 🔐 安全的API密钥管理
+        
+        本系统使用**Replit Secrets**安全地存储您的API密钥。点击下面的按钮，系统会引导您输入密钥。
+        
+        **支持的交易所：**
+        - Binance (BINANCE_API_KEY, BINANCE_API_SECRET, BINANCE_TESTNET)
+        - OKX (OKX_API_KEY, OKX_API_SECRET, OKX_PASSWORD, OKX_TESTNET)
+        - Bybit (BYBIT_API_KEY, BYBIT_API_SECRET, BYBIT_TESTNET)
+        
+        **Telegram通知：**
+        - TELEGRAM_BOT_TOKEN
+        - TELEGRAM_CHAT_ID
+        
+        密钥将被加密存储，不会以明文形式保存。
+        """)
+        
+        st.markdown("#### 配置说明")
+        
+        col1, col2 = st.columns(2)
+        
+        with col1:
+            st.info("""
+            **步骤 1:** 获取API密钥
+            1. 登录交易所账户
+            2. 进入API管理页面
+            3. 创建新的API密钥（建议设置只读权限用于数据获取）
+            4. 保存密钥（只显示一次）
+            """)
+        
+        with col2:
+            st.warning("""
+            **安全建议:**
+            - ✅ 使用只读权限API密钥进行测试
+            - ✅ 启用IP白名单
+            - ✅ 先使用测试网
+            - ❌ 不要在代码中硬编码密钥
+            """)
+        
+        st.markdown("---")
+        st.markdown("#### 测试已配置的交易所")
+        
+        if api_config.get_exchange('binance'):
+            if st.button("🧪 测试 Binance 连接"):
+                with st.spinner("测试连接中..."):
+                    success, message = api_config.test_exchange_connection('binance')
+                    if success:
+                        st.success(message)
+                    else:
+                        st.error(message)
+        else:
+            st.info("Binance 未配置 - 请在Replit Secrets中添加 BINANCE_API_KEY 和 BINANCE_API_SECRET")
+        
+        if api_config.get_exchange('okx'):
+            if st.button("🧪 测试 OKX 连接"):
+                with st.spinner("测试连接中..."):
+                    success, message = api_config.test_exchange_connection('okx')
+                    if success:
+                        st.success(message)
+                    else:
+                        st.error(message)
+        else:
+            st.info("OKX 未配置 - 请在Replit Secrets中添加 OKX_API_KEY, OKX_API_SECRET 和 OKX_PASSWORD")
+        
+        if api_config.get_exchange('bybit'):
+            if st.button("🧪 测试 Bybit 连接"):
+                with st.spinner("测试连接中..."):
+                    success, message = api_config.test_exchange_connection('bybit')
+                    if success:
+                        st.success(message)
+                    else:
+                        st.error(message)
+        else:
+            st.info("Bybit 未配置 - 请在Replit Secrets中添加 BYBIT_API_KEY 和 BYBIT_API_SECRET")
+    
+    # 显示已配置的交易所
+    if api_config.has_any_exchange():
+        st.markdown("#### 🔗 已配置的交易所")
+        config_export = api_config.export_config(include_secrets=False)
+        
+        exchange_data = []
+        for name, config in config_export['exchanges'].items():
+            exchange_data.append({
+                "交易所": name.upper(),
+                "状态": "✅ 已启用" if config['enabled'] else "❌ 已禁用",
+                "测试网": "是" if config['testnet'] else "否"
+            })
+        
+        if exchange_data:
+            import pandas as pd
+            st.dataframe(pd.DataFrame(exchange_data), use_container_width=True)
     
     st.markdown("<br>", unsafe_allow_html=True)
     
