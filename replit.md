@@ -218,6 +218,14 @@ modules/
 - 支持fallback模式（未配置时输出到console）
 - 提供配置指南（BotFather、userinfobot）
 
+✅ **Task api-4**: 免费链上数据API集成（含数据来源透明性）
+- **CoinGecko API集成**：30 req/min免费API，支持市场数据和10+主流币种
+- **Blockchain.com API集成**：BTC专用真实链上数据（交易数、哈希率、难度）
+- **数据来源透明性**：get_data_source_info()方法明确标记真实链上数据vs代理指标
+- **UI数据质量警告**：On-Chain Data页面显示数据来源和质量评级
+- **三层fallback策略**：Glassnode（可选）→ Blockchain.com（BTC）→ CoinGecko代理
+- **用户教育**：清晰文档说明BTC=真实数据，其他币种=市场代理，避免误导
+
 ### Data Infrastructure Roadmap (Tasks 16-45)
 ✅ **Task 16**: Data lake layer design (raw/clean/feature/snapshots)
 ⏳ **Task 17**: Time-series database evaluation (ClickHouse vs TimescaleDB)
